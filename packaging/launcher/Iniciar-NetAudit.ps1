@@ -14,6 +14,10 @@ $env:NEXT_PUBLIC_API_URL = "http://127.0.0.1:8000"
 $ApiExe = Join-Path $AppHome "api\netaudit-api.exe"
 $NodeExe = Join-Path $AppHome "web\node.exe"
 $ServerJs = Join-Path $AppHome "web\server.js"
+$ApiLogOut = Join-Path $DataDir "api.out.log"
+$ApiLogErr = Join-Path $DataDir "api.err.log"
+$WebLogOut = Join-Path $DataDir "web.out.log"
+$WebLogErr = Join-Path $DataDir "web.err.log"
 
 if (-not (Test-Path $ApiExe)) {
     Write-Host "ERRO: $ApiExe nao encontrado." -ForegroundColor Red
@@ -31,30 +35,38 @@ Write-Host "  NetAudit - Iniciando servicos locais (100% local) " -ForegroundCol
 Write-Host "====================================================" -ForegroundColor Cyan
 Write-Host "Dados salvos em: $DataDir"
 
-$ApiProc = Start-Process -FilePath $ApiExe -WorkingDirectory (Split-Path $ApiExe) -PassThru -WindowStyle Hidden
+$ApiProc = Start-Process -FilePath $ApiExe -WorkingDirectory (Split-Path $ApiExe) -PassThru -WindowStyle Hidden -RedirectStandardOutput $ApiLogOut -RedirectStandardError $ApiLogErr
 $env:PORT = "3000"
 $env:HOSTNAME = "127.0.0.1"
-$WebProc = Start-Process -FilePath $NodeExe -ArgumentList "`"$ServerJs`"" -WorkingDirectory (Join-Path $AppHome "web") -PassThru -WindowStyle Hidden
+$WebProc = Start-Process -FilePath $NodeExe -ArgumentList "`"$ServerJs`"" -WorkingDirectory (Join-Path $AppHome "web") -PassThru -WindowStyle Hidden -RedirectStandardOutput $WebLogOut -RedirectStandardError $WebLogErr
 
 try {
-    Write-Host "Aguardando API (http://127.0.0.1:8000) e Interface (http://localhost:3000)..."
+    Write-Host "Aguardando API (http://127.0.0.1:8000) e Interface (http://127.0.0.1:3000)..."
     [System.Net.WebRequest]::DefaultWebProxy = $null
-    $ready = $false
+    $apiReady = $false
+    $webReady = $false
     for ($i = 0; $i -lt 40; $i++) {
         Start-Sleep -Milliseconds 500
-        try {
-            $resp = Invoke-WebRequest -Uri "http://127.0.0.1:8000/api/health" -UseBasicParsing -TimeoutSec 2
-            if ($resp.StatusCode -eq 200) {
-                $ready = $true
-                break
-            }
-        } catch {
-            # retry
+        if (-not $apiReady) {
+            try {
+                $resp = Invoke-WebRequest -Uri "http://127.0.0.1:8000/api/health" -UseBasicParsing -TimeoutSec 2
+                if ($resp.StatusCode -eq 200) { $apiReady = $true }
+            } catch {}
         }
+        if (-not $webReady) {
+            try {
+                $respW = Invoke-WebRequest -Uri "http://127.0.0.1:3000" -UseBasicParsing -TimeoutSec 2
+                if ($respW.StatusCode -eq 200) { $webReady = $true }
+            } catch {}
+        }
+        if ($apiReady -and $webReady) { break }
     }
 
-    if (-not $ready) {
-        Write-Host "Aviso: API demorou para responder. Verifique se a porta 8000 esta livre." -ForegroundColor Yellow
+    if (-not $apiReady) {
+        Write-Host "Aviso: API demorou ou falhou ao iniciar. Veja: $ApiLogErr" -ForegroundColor Yellow
+    }
+    if (-not $webReady) {
+        Write-Host "Aviso: Interface Web demorou ou falhou ao iniciar. Veja: $WebLogErr" -ForegroundColor Yellow
     }
 
     $EdgePath = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
@@ -62,14 +74,15 @@ try {
         $EdgePath = "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe"
     }
 
+    $TargetUrl = "http://127.0.0.1:3000"
     if (Test-Path $EdgePath) {
-        Start-Process -FilePath $EdgePath -ArgumentList "--app=http://localhost:3000"
+        Start-Process -FilePath $EdgePath -ArgumentList "--app=$TargetUrl"
     } else {
-        Start-Process "http://localhost:3000"
+        Start-Process $TargetUrl
     }
 
     Write-Host ""
-    Write-Host "NetAudit em execucao em http://localhost:3000" -ForegroundColor Green
+    Write-Host "NetAudit em execucao em $TargetUrl" -ForegroundColor Green
     Write-Host "NAO feche esta janela enquanto estiver usando o aplicativo." -ForegroundColor Yellow
     Write-Host "Pressione ENTER ou feche esta janela para encerrar o NetAudit."
     Read-Host | Out-Null
