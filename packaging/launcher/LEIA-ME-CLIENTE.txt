@@ -1,0 +1,30 @@
+======================================================================
+  NETAUDIT — Auditoria Automatizada de Rede LAN / Wi-Fi / MikroTik
+======================================================================
+
+AVISO DE USO AUTORIZADO:
+Este software deve ser executado EXCLUSIVAMENTE em redes proprias ou
+com autorizacao formal explicita do proprietario.
+
+COMO USAR (3 PASSOS):
+1. (Opcional, para analise por IA local) Instale o Ollama em
+   https://ollama.com/download e execute "Configurar-Ollama.bat".
+   Caso nao instale o Ollama, o NetAudit funciona normalmente usando
+   o motor deterministico local.
+
+2. Execute "NetAudit.bat" para abrir o aplicativo em
+   http://localhost:3000.
+   (Se o Windows SmartScreen exibir alerta na primeira abertura,
+    clique em "Mais informacoes" -> "Executar assim mesmo".)
+
+3. Na primeira execucao:
+   - Confirme o modal de Aviso de Uso Autorizado.
+   - Acesse "Executar Auditoria" e teste primeiro em "Modo Demo"
+     antes de configurar sua rede real em "Configuracao".
+   - Consulte o guia completo na aba "Manual do Usuario" dentro do app.
+
+DADOS LOCAIS:
+Seus bancos SQLite e relatorios ficam salvos localmente em:
+%LOCALAPPDATA%\NetAudit\data
+Nenhum dado sai da sua maquina.
+======================================================================

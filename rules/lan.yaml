@@ -1,0 +1,93 @@
+rules:
+  - id: LAN-001
+    category: lan
+    title: Hosts desconhecidos ou não inventariados na LAN
+    description: Dispositivos ativos na sub-rede sem hostname/fabricante identificado podem representar acesso não autorizado.
+    severity: medium
+    condition:
+      type: count_gt
+      field: lan.unknown_hosts_count
+      value: 0
+    evidence_template: "{value} host(s) desconhecido(s) detectado(s) na varredura ARP/ICMP da sub-rede."
+    remediation: "Identifique os endereços MAC desconhecidos, atribua reservas DHCP ou bloqueie dispositivos não autorizados."
+    routeros_commands: []
+    rollback_commands: []
+    cve_refs: []
+
+  - id: LAN-002
+    category: lan
+    title: Portas em texto claro abertas na LAN (FTP 21 / Telnet 23)
+    description: Serviços legados sem criptografia expõem credenciais na rede local a ataques de interceptação.
+    severity: high
+    condition:
+      type: count_gt
+      field: lan.cleartext_ports_count
+      value: 0
+    evidence_template: "{value} ocorrência(s) de portas em texto claro (21/23) expostas na LAN."
+    remediation: "Desative serviços FTP e Telnet nos hosts internos e substitua por SFTP/SSH."
+    routeros_commands: []
+    rollback_commands: []
+    cve_refs: []
+
+  - id: LAN-003
+    category: lan
+    title: Portas administrativas ou sensíveis expostas na LAN
+    description: Portas como SMB (445), RDP (3389), VNC (5900), Winbox (8291) ou API (8728) estão abertas sem segmentação.
+    severity: high
+    condition:
+      type: count_gt
+      field: lan.sensitive_ports_count
+      value: 0
+    evidence_template: "{value} serviço(s) sensível(is) exposto(s) (445, 3389, 5900, 8291, 8728)."
+    remediation: "Restrinja o acesso a SMB/RDP/VNC/Winbox por firewall de host e segmentação de VLANs."
+    routeros_commands: []
+    rollback_commands: []
+    cve_refs:
+      - CVE-2017-0144
+      - CVE-2019-0708
+
+  - id: LAN-004
+    category: lan
+    title: Conflito de endereço IP duplicado detectado
+    description: Dois ou mais endereços MAC responderam pelo mesmo endereço IP na tabela ARP, indicando conflito ou ARP spoofing.
+    severity: critical
+    condition:
+      type: count_gt
+      field: lan.duplicate_ips_count
+      value: 0
+    evidence_template: "Detectado(s) {value} IP(s) duplicado(s) associados a múltiplos endereços MAC."
+    remediation: "Audite os MACs conflitantes, verifique possíveis ataques ARP spoofing e habilite DHCP Snooping."
+    routeros_commands:
+      - "/interface bridge port set [find] edge=yes"
+    rollback_commands: []
+    cve_refs: []
+
+  - id: LAN-005
+    category: lan
+    title: Possível servidor DHCP não autorizado (DHCP Rogue)
+    description: Múltiplos servidores respondendo ou porta 67/UDP detectada fora do gateway autorizado.
+    severity: critical
+    condition:
+      type: bool_true
+      field: lan.rogue_dhcp_detected
+    evidence_template: "Indício de servidor DHCP adicional ativo além do gateway oficial."
+    remediation: "Habilite DHCP Snooping na bridge e marque apenas a porta uplink/roteador como trusted."
+    routeros_commands:
+      - "/interface bridge set [find] dhcp-snooping=yes"
+    rollback_commands:
+      - "/interface bridge set [find] dhcp-snooping=no"
+    cve_refs: []
+
+  - id: LAN-006
+    category: lan
+    title: Ausência de segmentação entre rede principal, IoT e servidores
+    description: Dispositivos IoT (câmeras, sensores) compartilham o mesmo domínio L2/sub-rede de estações e servidores.
+    severity: medium
+    condition:
+      type: bool_false
+      field: lan.segmentation_present
+    evidence_template: "Dispositivos heterogêneos (IoT, estações, servidores) operando na mesma sub-rede sem VLANs."
+    remediation: "Crie VLANs dedicadas (Corporativa/LAN, IoT, Convidados, Servidores) com regras de bloqueio inter-VLAN."
+    routeros_commands: []
+    rollback_commands: []
+    cve_refs: []

@@ -1,0 +1,21 @@
+[package]
+name = "netaudit-cli"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "netaudit-core"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+checks = { path = "../checks" }
+clap.workspace = true
+net-scan = { path = "../net-scan" }
+netaudit-common = { path = "../netaudit-common" }
+perf-test = { path = "../perf-test" }
+ros-client = { path = "../ros-client" }
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+wifi-scan = { path = "../wifi-scan" }

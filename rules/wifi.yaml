@@ -1,0 +1,106 @@
+rules:
+  - id: WIFI-001
+    category: wifi
+    title: Rede Wi-Fi com criptografia fraca ou aberta (Open/WEP/WPA-TKIP)
+    description: Redes sem criptografia ou usando WEP/WPA1/TKIP podem ser quebradas rapidamente e expõem o tráfego sem fio.
+    severity: critical
+    condition:
+      type: count_gt
+      field: wifi.weak_encryption_count
+      value: 0
+    evidence_template: "{value} rede(s) Wi-Fi utilizando criptografia insegura (Open/WEP/WPA-TKIP)."
+    remediation: "Migre imediatamente para WPA2-PSK (AES/CCMP) ou WPA3-SAE."
+    routeros_commands:
+      - "/interface wireless security-profiles print"
+    rollback_commands: []
+    cve_refs: []
+
+  - id: WIFI-002
+    category: wifi
+    title: WPS (Wi-Fi Protected Setup) habilitado
+    description: O WPS via PIN é vulnerável a ataques offline/online de força bruta (Pixie Dust), revelando a senha WPA2.
+    severity: high
+    condition:
+      type: count_gt
+      field: wifi.wps_enabled_count
+      value: 0
+    evidence_template: "{value} SSID(s) com WPS anunciado/ativo."
+    remediation: "Desative o modo WPS em todos os perfis sem fio e pontos de acesso."
+    routeros_commands:
+      - "/interface wireless set [find] wps-mode=disabled"
+    rollback_commands:
+      - "/interface wireless set [find] wps-mode=push-button-only"
+    cve_refs: []
+
+  - id: WIFI-003
+    category: wifi
+    title: SSID padrão de fabricante detectado
+    description: SSIDs padrão (MikroTik-XXXX, TP-Link, etc.) facilitam reconhecimento do modelo e ataques com wordlists padrão.
+    severity: low
+    condition:
+      type: count_gt
+      field: wifi.default_ssid_count
+      value: 0
+    evidence_template: "{value} SSID(s) mantendo nomenclatura padrão de fabricante."
+    remediation: "Altere o SSID para um identificador organizacional neutro e utilize senha longa e única."
+    routeros_commands: []
+    rollback_commands: []
+    cve_refs: []
+
+  - id: WIFI-004
+    category: wifi
+    title: Sobreposição de canais na faixa de 2.4 GHz
+    description: Uso de canais intermediários (diferentes de 1, 6 e 11) ou alta congestão provoca interferência co-canal e adjacente.
+    severity: medium
+    condition:
+      type: bool_true
+      field: wifi.overlapping_channels_24ghz
+    evidence_template: "Canais não-ortogonais ou congestionados detectados em 2.4 GHz."
+    remediation: "Padronize os APs em 2.4 GHz exclusivamente nos canais 1, 6 ou 11 conforme levantamento de espectro."
+    routeros_commands: []
+    rollback_commands: []
+    cve_refs: []
+
+  - id: WIFI-005
+    category: wifi
+    title: Largura de canal de 40 MHz na faixa de 2.4 GHz
+    description: Largura de 40 MHz em 2.4 GHz ocupa quase todo o espectro disponível, agravando interferências e quedas de clientes.
+    severity: low
+    condition:
+      type: bool_true
+      field: wifi.wide_channel_24ghz
+    evidence_template: "Canal de 40 MHz detectado em 2.4 GHz."
+    remediation: "Reduza a largura de canal em 2.4 GHz para 20 MHz e reserve 40/80 MHz para 5 GHz."
+    routeros_commands:
+      - "/interface wireless set [find band~\"2ghz\"] channel-width=20mhz"
+    rollback_commands: []
+    cve_refs: []
+
+  - id: WIFI-006
+    category: wifi
+    title: Ausência de isolamento de clientes em SSID de visitantes/IoT
+    description: Sem default-forwarding=no (Client Isolation), dispositivos sem fio conseguem se comunicar diretamente entre si.
+    severity: medium
+    condition:
+      type: bool_false
+      field: wifi.client_isolation_enabled
+    evidence_template: "Isolamento entre clientes (client isolation) não detectado na rede de convidados/IoT."
+    remediation: "Desative default-forwarding na interface Wi-Fi de visitantes/IoT."
+    routeros_commands:
+      - "/interface wireless set [find name~\"guest|iot\"] default-forwarding=no"
+    rollback_commands: []
+    cve_refs: []
+
+  - id: WIFI-007
+    category: wifi
+    title: Ausência de rede dedicada para convidados
+    description: Visitantes utilizam o mesmo SSID e sub-rede dos dispositivos corporativos/internos.
+    severity: medium
+    condition:
+      type: bool_false
+      field: wifi.guest_network_present
+    evidence_template: "Nenhum SSID/VLAN dedicado a convidados identificado."
+    remediation: "Configure um VirtualAP dedicado a convidados com VLAN isolada e bloqueio de acesso à LAN."
+    routeros_commands: []
+    rollback_commands: []
+    cve_refs: []

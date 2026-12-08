@@ -1,0 +1,10 @@
+[package]
+name = "wifi-scan"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+netaudit-common = { path = "../netaudit-common" }
+serde.workspace = true
+tokio.workspace = true

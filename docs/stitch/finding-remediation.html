@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NetAudit · Detalhe do Achado &amp; Remediação RouterOS</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary": "#4edea3",
+            "on-primary-fixed": "#001f26",
+            "primary-fixed-dim": "#4cd7f6",
+            "surface-bright": "#353945",
+            "surface-variant": "#303540",
+            "on-tertiary-fixed": "#001a42",
+            "on-primary-container": "#00424f",
+            "inverse-primary": "#00687a",
+            "on-tertiary-fixed-variant": "#004395",
+            "secondary-container": "#00a572",
+            "surface-container-lowest": "#0a0e18",
+            "surface": "#0f131e",
+            "surface-container": "#1b1f2a",
+            "secondary-fixed": "#6ffbbe",
+            "secondary-fixed-dim": "#4edea3",
+            "on-surface": "#dfe2f1",
+            "outline": "#869397",
+            "on-background": "#dfe2f1",
+            "on-error": "#690005",
+            "on-tertiary-container": "#00397f",
+            "surface-container-high": "#252a35",
+            "on-error-container": "#ffdad6",
+            "error-container": "#93000a",
+            "primary-fixed": "#acedff",
+            "on-primary": "#003640",
+            "tertiary-container": "#78a5ff",
+            "primary-container": "#06b6d4",
+            "surface-tint": "#4cd7f6",
+            "on-secondary-fixed-variant": "#005236",
+            "inverse-on-surface": "#2c303c",
+            "tertiary": "#adc6ff",
+            "tertiary-fixed-dim": "#adc6ff",
+            "inverse-surface": "#dfe2f1",
+            "on-tertiary": "#002e6a",
+            "primary": "#4cd7f6",
+            "tertiary-fixed": "#d8e2ff",
+            "surface-container-low": "#171b26",
+            "surface-container-highest": "#303540",
+            "on-primary-fixed-variant": "#004e5c",
+            "on-secondary": "#003824",
+            "on-secondary-fixed": "#002113",
+            "on-secondary-container": "#00311f",
+            "background": "#0f131e",
+            "on-surface-variant": "#bcc9cd",
+            "surface-dim": "#0f131e",
+            "outline-variant": "#3d494c",
+            "error": "#ffb4ab"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem",
+            "gutter": "1rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "headline-lg": [
+              "Space Grotesk"
+            ],
+            "headline-sm": [
+              "Space Grotesk"
+            ],
+            "headline-md": [
+              "Space Grotesk"
+            ],
+            "title-md": [
+              "Inter"
+            ],
+            "body-sm": [
+              "Inter"
+            ],
+            "label-lg": [
+              "JetBrains Mono"
+            ],
+            "body-md": [
+              "Inter"
+            ],
+            "body-lg": [
+              "Inter"
+            ],
+            "title-lg": [
+              "Inter"
+            ],
+            "label-sm": [
+              "JetBrains Mono"
+            ],
+            "label-md": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {
+            "headline-lg": [
+              "32px",
+              {
+                "lineHeight": "40px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "700"
+              }
+            ],
+            "headline-sm": [
+              "20px",
+              {
+                "lineHeight": "28px",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-md": [
+              "24px",
+              {
+                "lineHeight": "32px",
+                "letterSpacing": "-0.015em",
+                "fontWeight": "600"
+              }
+            ],
+            "title-md": [
+              "16px",
+              {
+                "lineHeight": "22px",
+                "fontWeight": "600"
+              }
+            ],
+            "body-sm": [
+              "12px",
+              {
+                "lineHeight": "18px",
+                "fontWeight": "400"
+              }
+            ],
+            "label-lg": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "letterSpacing": "0.02em",
+                "fontWeight": "500"
+              }
+            ],
+            "body-md": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "fontWeight": "400"
+              }
+            ],
+            "body-lg": [
+              "16px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "400"
+              }
+            ],
+            "title-lg": [
+              "18px",
+              {
+                "lineHeight": "24px",
+                "fontWeight": "600"
+              }
+            ],
+            "label-sm": [
+              "11px",
+              {
+                "lineHeight": "14px",
+                "letterSpacing": "0.05em",
+                "fontWeight": "500"
+              }
+            ],
+            "label-md": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "letterSpacing": "0.04em",
+                "fontWeight": "500"
+              }
+            ]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .cyber-grid {
+      background-image: linear-gradient(to right, rgba(76, 215, 246, 0.04) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(76, 215, 246, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .glow-cyan {
+      box-shadow: 0 0 18px rgba(76, 215, 246, 0.14);
+    }
+    .glow-error {
+      box-shadow: 0 0 18px rgba(255, 180, 171, 0.12);
+    }
+    .glow-secondary {
+      box-shadow: 0 0 18px rgba(78, 222, 163, 0.14);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased selection:bg-primary/30 selection:text-primary overflow-x-hidden">
+<div class="flex min-h-screen w-full cyber-grid">
+<!-- SideNavBar -->
+<aside class="hidden lg:flex flex-col justify-between h-screen w-64 p-space-md bg-surface-container-low/80 dark:bg-surface-container-low/80 backdrop-blur-md border-r border-primary/20 dark:border-primary/20 sticky top-0 shrink-0 z-30">
+<div class="flex flex-col gap-space-lg">
+<!-- Brand Header -->
+<div class="flex items-center gap-space-sm px-space-xs pt-space-xs">
+<div class="w-9 h-9 rounded-lg bg-primary/15 border border-primary/40 flex items-center justify-center glow-cyan shrink-0">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">shield</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md text-primary dark:text-primary tracking-tight leading-none">NetAudit</span>
+<span class="font-label-sm text-label-sm text-secondary mt-1 flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+              Cyber-NOC
+            </span>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="flex flex-col gap-space-xs mt-space-sm">
+<a class="flex items-center gap-space-sm py-2.5 rounded-lg text-primary dark:text-primary font-bold border-l-2 border-primary dark:border-primary pl-3 bg-surface-container-high/40 hover:text-primary dark:hover:text-primary hover:bg-surface-container-high/50 dark:hover:bg-surface-container-high/50 transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span class="font-body-md text-body-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-space-sm py-2.5 rounded-lg text-on-surface-variant dark:text-on-surface-variant pl-3 hover:text-primary dark:hover:text-primary hover:bg-surface-container-high/50 dark:hover:bg-surface-container-high/50 transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">play_circle</span>
+<span class="font-body-md text-body-md">Executar Auditoria</span>
+</a>
+<a class="flex items-center gap-space-sm py-2.5 rounded-lg text-on-surface-variant dark:text-on-surface-variant pl-3 hover:text-primary dark:hover:text-primary hover:bg-surface-container-high/50 dark:hover:bg-surface-container-high/50 transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span class="font-body-md text-body-md">Configuração</span>
+</a>
+<a class="flex items-center gap-space-sm py-2.5 rounded-lg text-on-surface-variant dark:text-on-surface-variant pl-3 hover:text-primary dark:hover:text-primary hover:bg-surface-container-high/50 dark:hover:bg-surface-container-high/50 transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">history</span>
+<span class="font-body-md text-body-md">Histórico &amp; Comparação</span>
+</a>
+<a class="flex items-center gap-space-sm py-2.5 rounded-lg text-on-surface-variant dark:text-on-surface-variant pl-3 hover:text-primary dark:hover:text-primary hover:bg-surface-container-high/50 dark:hover:bg-surface-container-high/50 transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">description</span>
+<span class="font-body-md text-body-md">Exportar Relatórios</span>
+</a>
+</nav>
+</div>
+<!-- Engine Status Footer -->
+<div class="p-space-sm rounded-xl bg-surface-container-lowest/90 border border-primary/20">
+<div class="flex items-center gap-2 mb-1.5">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-secondary">TELEMETRIA ATIVA</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant leading-relaxed">
+          Motor Rust OK · Ollama qwen2.5-coder:7b · Somente Leitura
+        </p>
+</div>
+</aside>
+<!-- Main Column -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-20 flex justify-between items-center w-full px-space-lg py-space-md bg-surface-container-low/80 dark:bg-surface-container-low/80 backdrop-blur-md border-b border-primary/20 dark:border-primary/20">
+<div class="flex items-center gap-space-md">
+<button class="lg:hidden p-2 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high/50 transition-colors" type="button">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<span class="lg:hidden font-headline-md text-headline-md text-primary dark:text-primary font-bold tracking-tight">NetAudit</span>
+<div class="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-lowest border border-outline-variant/50">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Alvo: <strong class="text-on-surface">gw-core-01.mikrotik.local</strong> (RouterOS 7.14.3)</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="p-2 rounded-lg text-on-surface-variant hover:text-primary dark:hover:text-primary hover:bg-surface-container-high/50 dark:hover:bg-surface-container-high/50 transition-colors duration-150" title="Notificações" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+</button>
+<button class="p-2 rounded-lg text-on-surface-variant hover:text-primary dark:hover:text-primary hover:bg-surface-container-high/50 dark:hover:bg-surface-container-high/50 transition-colors duration-150" title="Terminal" type="button">
+<span class="material-symbols-outlined text-[20px]">terminal</span>
+</button>
+<button class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-primary/60 text-primary font-label-md text-label-md hover:bg-primary/10 transition-all duration-150 active:scale-95" type="button">
+<span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+<span>Exportar PDF</span>
+</button>
+<button class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary-container text-on-primary-fixed font-label-md text-label-md font-bold hover:bg-primary glow-cyan transition-all duration-150 active:scale-95" type="button">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span>Nova Auditoria</span>
+</button>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="flex-1 p-space-md md:p-space-lg max-w-[1440px] w-full mx-auto flex flex-col gap-space-lg pb-36">
+<!-- 1. Cabeçalho do Achado (Header) -->
+<section class="flex flex-col gap-space-md">
+<div>
+<a class="inline-flex items-center gap-1.5 text-primary hover:text-primary-fixed font-label-md text-label-md transition-colors group" href="#">
+<span class="material-symbols-outlined text-[18px] group-hover:-translate-x-0.5 transition-transform">arrow_back</span>
+<span>Voltar ao Dashboard</span>
+</a>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm">
+<!-- Rule ID -->
+<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-primary/15 text-primary border border-primary/40 font-label-md text-label-md font-bold">
+              MTK-006
+            </span>
+<!-- Severity -->
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-error/15 text-error border border-error/40 font-label-sm text-label-sm font-bold glow-error">
+<span class="w-1.5 h-1.5 rounded-full bg-error animate-pulse"></span>
+              Crítico
+            </span>
+<!-- Category -->
+<span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-surface-container-high text-on-surface-variant border border-outline-variant/60 font-label-sm text-label-sm">
+              MIKROTIK
+            </span>
+<!-- CVEs -->
+<button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container-lowest text-tertiary border border-tertiary/30 hover:border-tertiary font-label-sm text-label-sm transition-colors" onclick="copyText('CVE-2018-14847', this)" title="Copiar CVE" type="button">
+<span>CVE-2018-14847</span>
+<span class="material-symbols-outlined text-[13px]">content_copy</span>
+</button>
+<button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container-lowest text-tertiary border border-tertiary/30 hover:border-tertiary font-label-sm text-label-sm transition-colors" onclick="copyText('CVE-2023-30799', this)" title="Copiar CVE" type="button">
+<span>CVE-2023-30799</span>
+<span class="material-symbols-outlined text-[13px]">content_copy</span>
+</button>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">
+            Winbox, SSH ou API-SSL expostos na interface WAN
+          </h1>
+</section>
+<!-- 2. Dois Cards de Análise Glassmorphic lado a lado (grid 2 colunas) -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Card 1: Evidência Coletada (Segredos Mascarados) -->
+<div class="lg:col-span-7 flex flex-col rounded-xl bg-surface-container-low/80 backdrop-blur-md border border-primary/20 p-space-md gap-space-md glow-cyan">
+<div class="flex items-center justify-between gap-2 border-b border-primary/10 pb-space-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">data_object</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Evidência Coletada (Segredos Mascarados)</h2>
+</div>
+<button class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-container-high/60 hover:bg-surface-container-high text-on-surface-variant hover:text-primary font-label-sm text-label-sm transition-colors" onclick="copyElementText('evidence-code', this)" type="button">
+<span class="material-symbols-outlined text-[15px]">content_copy</span>
+<span>Copiar</span>
+</button>
+</div>
+<div class="rounded-xl bg-surface-container-lowest border border-outline-variant/40 p-space-md overflow-x-auto">
+<pre class="font-label-md text-label-md text-on-surface leading-relaxed" id="evidence-code"><span class="text-primary">[admin@gw-core-01] &gt;</span> <span class="text-secondary">/ip service print detail</span>
+Flags: X - disabled, I - invalid
+ 0   name="winbox" port=<span class="text-error font-bold">8291</span> address=<span class="text-error font-bold">0.0.0.0/0</span> certificate=none
+     vrf=main interface=<span class="text-primary">ether1-wan</span>
+ 1   name="ssh" port=<span class="text-error font-bold">22</span> address=<span class="text-error font-bold">0.0.0.0/0</span>
+     vrf=main interface=<span class="text-primary">ether1-wan</span>
+ 2   name="api-ssl" port=<span class="text-error font-bold">8729</span> address=<span class="text-error font-bold">0.0.0.0/0</span> certificate=webfig-cert
+     tls-version=only-1.2
+
+<span class="text-primary">[admin@gw-core-01] &gt;</span> <span class="text-secondary">/user print terse</span>
+ 0 name=admin group=full address=0.0.0.0/0 password=<span class="text-outline">***MASKED***</span>
+ 1 name=noc-api group=read address=192.168.88.0/24 token=<span class="text-outline">***MASKED***</span></pre>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-2 text-on-surface-variant font-label-sm text-label-sm">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">verified_user</span>
+                Credenciais e tokens sanitizados automaticamente pelo Motor Rust
+              </span>
+<span>Interface: <strong class="text-primary">ether1-wan</strong></span>
+</div>
+</div>
+<!-- Card 2: Análise IA & Recomendação (Ollama Local) -->
+<div class="lg:col-span-5 flex flex-col justify-between rounded-xl bg-surface-container-low/80 backdrop-blur-md border border-primary/20 p-space-md gap-space-md">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between gap-2 border-b border-primary/10 pb-space-sm">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">psychology</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Análise IA &amp; Recomendação (Ollama Local)</h2>
+</div>
+<span class="px-2 py-0.5 rounded bg-primary/10 border border-primary/30 text-primary font-label-sm text-label-sm">
+                  qwen2.5-coder:7b
+                </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Os serviços administrativos <strong class="text-on-surface">Winbox (8291)</strong>, <strong class="text-on-surface">SSH (22)</strong> e <strong class="text-on-surface">API-SSL (8729)</strong> estão aceitando conexões de qualquer origem (<code class="font-label-md text-error">0.0.0.0/0</code>) diretamente pela interface WAN (<code class="font-label-md text-primary">ether1-wan</code>). Isso expõe o roteador a ataques de força bruta, enumeração de usuários e exploração direta de vulnerabilidades críticas conhecidas.
+              </p>
+<div class="p-space-sm rounded-lg bg-surface-container-lowest border border-secondary/30">
+<p class="font-label-sm text-label-sm text-secondary mb-1">RECOMENDAÇÃO PRIORITÁRIA</p>
+<p class="font-body-sm text-body-sm text-on-surface">
+                  Restringir o parâmetro <code class="font-label-sm text-primary">address</code> à sub-rede de gerência (<code class="font-label-sm text-secondary">192.168.88.0/24</code>), desabilitar o serviço <code class="font-label-sm text-primary">api-ssl</code> caso não utilizado e aplicar regra de <code class="font-label-sm text-primary">drop</code> na chain <code class="font-label-sm text-primary">input</code> para tráfego vindo da WAN.
+                </p>
+</div>
+</div>
+<!-- Risk Impact Meter/Chart -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest border border-error/30 flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant">Impacto de Risco (Exposição WAN)</span>
+<div class="flex items-baseline gap-1.5">
+<span class="font-headline-md text-headline-md text-error font-bold">9.8</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">/ 10 (95%)</span>
+</div>
+</div>
+<div class="w-full h-3 rounded-full bg-surface-container-high overflow-hidden p-0.5">
+<div class="h-full rounded-full bg-gradient-to-r from-primary via-error-container to-error" style="width: 95%;"></div>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>Baixo</span>
+<span>Moderado</span>
+<span class="text-error font-bold">Crítico · Ação Imediata</span>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. Console de Comandos de Remediação SecOps -->
+<section class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]">terminal</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Console de Remediação SecOps</h2>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant hidden sm:inline">
+              Execução sequencial recomendada · RouterOS v7.x
+            </span>
+</div>
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-space-md">
+<!-- Painel 1: Backup Obrigatório -->
+<div class="flex flex-col rounded-xl bg-surface-container-low/80 backdrop-blur-md border border-primary/25 p-space-md gap-space-sm glow-cyan">
+<div class="flex items-center justify-between gap-2">
+<h3 class="font-title-md text-title-md text-on-surface">1. Backup Obrigatório (/export + /system backup save)</h3>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high/60 transition-colors" onclick="copyElementText('cmd-backup', this)" title="Copiar comandos" type="button">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+</button>
+</div>
+<div class="flex-1 rounded-lg bg-surface-container-lowest border border-outline-variant/40 p-space-sm overflow-x-auto">
+<pre class="font-label-md text-label-md text-primary leading-relaxed" id="cmd-backup">/export file=backup-pre-mtk006
+/system backup save name=pre-mtk006-safe</pre>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">
+                Gera snapshot binário e script legível antes de qualquer alteração.
+              </span>
+</div>
+<!-- Painel 2: Comandos RouterOS de Correção -->
+<div class="flex flex-col rounded-xl bg-surface-container-low/80 backdrop-blur-md border border-secondary/35 p-space-md gap-space-sm glow-secondary">
+<div class="flex items-center justify-between gap-2 flex-wrap">
+<h3 class="font-title-md text-title-md text-on-surface">2. Comandos RouterOS de Correção</h3>
+<div class="flex items-center gap-1.5">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary/15 text-secondary border border-secondary/40 font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[13px]">verified</span>
+                    Validado pela Allowlist
+                  </span>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:text-secondary hover:bg-surface-container-high/60 transition-colors" onclick="copyElementText('cmd-fix', this)" title="Copiar comandos" type="button">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+</button>
+</div>
+</div>
+<div class="flex-1 rounded-lg bg-surface-container-lowest border border-outline-variant/40 p-space-sm overflow-x-auto">
+<pre class="font-label-md text-label-md text-secondary leading-relaxed" id="cmd-fix">/ip service set winbox address=192.168.88.0/24
+/ip service set ssh address=192.168.88.0/24
+/ip service disable api-ssl
+/ip firewall filter add chain=input in-interface=ether1-wan protocol=tcp dst-port=8291,22,8729 action=drop comment="NetAudit MTK-006"</pre>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">
+                Restringe gerência à LAN e bloqueia portas administrativas na WAN.
+              </span>
+</div>
+<!-- Painel 3: Plano de Rollback -->
+<div class="flex flex-col rounded-xl bg-surface-container-low/80 backdrop-blur-md border border-error/25 p-space-md gap-space-sm glow-error">
+<div class="flex items-center justify-between gap-2">
+<h3 class="font-title-md text-title-md text-on-surface">3. Plano de Rollback (Safe Mode / Reversão)</h3>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-surface-container-high/60 transition-colors" onclick="copyElementText('cmd-rollback', this)" title="Copiar comandos" type="button">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+</button>
+</div>
+<div class="flex-1 rounded-lg bg-surface-container-lowest border border-outline-variant/40 p-space-sm overflow-x-auto">
+<pre class="font-label-md text-label-md text-error leading-relaxed" id="cmd-rollback"># Ative Safe Mode antes (Ctrl+X no terminal)
+/system backup load name=pre-mtk006-safe</pre>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">
+                Em caso de perda de acesso, o Safe Mode reverte automaticamente ao desconectar.
+              </span>
+</div>
+</div>
+</section>
+</main>
+<!-- 4. Barra de Aprovação Humana Explícita -->
+<footer class="sticky bottom-0 z-30 w-full bg-surface-container-low/95 backdrop-blur-md border-t border-primary/30 px-space-md md:px-space-lg py-space-md glow-cyan">
+<div class="max-w-[1440px] mx-auto flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-md">
+<div class="flex flex-wrap items-center gap-space-sm">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-error/15 text-error border border-error/40 font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[15px]">warning</span>
+              Ação Crítica · Requer Aprovação Humana
+            </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+              Digite a frase de segurança para liberar a execução remota via SSH/API.
+            </span>
+</div>
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-space-sm">
+<input autocomplete="off" class="px-3.5 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface placeholder-outline font-label-md text-label-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all sm:w-52" id="confirm-input" placeholder="CONFIRMO APLICAR" type="text"/>
+<button class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-primary-container text-on-primary-fixed font-label-md text-label-md font-bold transition-all duration-150 disabled:opacity-40 disabled:cursor-not-allowed enabled:hover:bg-primary enabled:glow-cyan enabled:active:scale-95" disabled="" id="btn-apply" type="button">
+<span class="material-symbols-outlined text-[18px]">bolt</span>
+<span>Aprovar e Aplicar no MikroTik</span>
+</button>
+<button class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-error/60 text-error font-label-md text-label-md font-medium hover:bg-error/10 transition-all duration-150 active:scale-95" id="btn-rollback" type="button">
+<span class="material-symbols-outlined text-[18px]">undo</span>
+<span>Executar Rollback</span>
+</button>
+</div>
+</div>
+</footer>
+</div>
+</div>
+<!-- Toast Feedback -->
+<div class="fixed top-20 right-6 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-container-high border border-primary/40 text-on-surface font-label-md text-label-md glow-cyan" id="toast">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+<span id="toast-msg">Ação registrada.</span>
+</div>
+<script>
+    const confirmInput = document.getElementById('confirm-input');
+    const btnApply = document.getElementById('btn-apply');
+    const btnRollback = document.getElementById('btn-rollback');
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toast-msg');
+
+    function showToast(message) {
+      toastMsg.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
+    }
+
+    confirmInput.addEventListener('input', (e) => {
+      const isValid = e.target.value.trim() === 'CONFIRMO APLICAR';
+      btnApply.disabled = !isValid;
+    });
+
+    btnApply.addEventListener('click', () => {
+      if (!btnApply.disabled) {
+        showToast('Remediação MTK-006 enviada para gw-core-01.mikrotik.local');
+        confirmInput.value = '';
+        btnApply.disabled = true;
+      }
+    });
+
+    btnRollback.addEventListener('click', () => {
+      showToast('Comando de Rollback (pre-mtk006-safe) preparado.');
+    });
+
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(`Copiado: ${text}`);
+      });
+    }
+
+    function copyElementText(id, btn) {
+      const el = document.getElementById(id);
+      if (el) {
+        navigator.clipboard.writeText(el.innerText).then(() => {
+          showToast('Comandos copiados para a área de transferência.');
+        });
+      }
+    }
+  </script>
+</body></html>

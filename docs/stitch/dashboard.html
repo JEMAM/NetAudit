@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NetAudit — Dashboard de Segurança &amp; Rede</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-background": "#dfe2f1",
+            "secondary-fixed-dim": "#4edea3",
+            "primary-fixed-dim": "#4cd7f6",
+            "on-surface-variant": "#bcc9cd",
+            "tertiary-fixed": "#d8e2ff",
+            "inverse-primary": "#00687a",
+            "inverse-on-surface": "#2c303c",
+            "primary-fixed": "#acedff",
+            "secondary-fixed": "#6ffbbe",
+            "tertiary-container": "#78a5ff",
+            "primary-container": "#06b6d4",
+            "on-primary": "#003640",
+            "on-primary-container": "#00424f",
+            "on-error": "#690005",
+            "surface-container-high": "#252a35",
+            "surface-container-low": "#171b26",
+            "on-primary-fixed-variant": "#004e5c",
+            "on-secondary-fixed": "#002113",
+            "surface-container-lowest": "#0a0e18",
+            "tertiary-fixed-dim": "#adc6ff",
+            "outline-variant": "#3d494c",
+            "on-primary-fixed": "#001f26",
+            "surface-container-highest": "#303540",
+            "surface-container": "#1b1f2a",
+            "surface-tint": "#4cd7f6",
+            "on-tertiary-fixed-variant": "#004395",
+            "error-container": "#93000a",
+            "on-tertiary": "#002e6a",
+            "on-error-container": "#ffdad6",
+            "surface": "#0f131e",
+            "on-secondary": "#003824",
+            "inverse-surface": "#dfe2f1",
+            "background": "#0f131e",
+            "on-secondary-fixed-variant": "#005236",
+            "outline": "#869397",
+            "primary": "#4cd7f6",
+            "on-secondary-container": "#00311f",
+            "on-tertiary-container": "#00397f",
+            "tertiary": "#adc6ff",
+            "surface-variant": "#303540",
+            "secondary-container": "#00a572",
+            "on-surface": "#dfe2f1",
+            "surface-dim": "#0f131e",
+            "error": "#ffb4ab",
+            "secondary": "#4edea3",
+            "surface-bright": "#353945",
+            "on-tertiary-fixed": "#001a42"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "label-md": ["JetBrains Mono"],
+            "headline-sm": ["Space Grotesk"],
+            "body-sm": ["Inter"],
+            "title-md": ["Inter"],
+            "label-sm": ["JetBrains Mono"],
+            "headline-md": ["Space Grotesk"],
+            "title-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-lg": ["JetBrains Mono"],
+            "body-md": ["Inter"],
+            "headline-lg": ["Space Grotesk"]
+          },
+          "fontSize": {
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .cyber-grid-bg {
+      background-color: #060A14;
+      background-image:
+        linear-gradient(to right, rgba(6, 182, 212, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(6, 182, 212, 0.05) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .glass-panel {
+      background: rgba(11, 18, 32, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .glow-cyan {
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.15);
+    }
+    .glow-emerald {
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.15);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #060A14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1b1f2a;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #06b6d4;
+    }
+  </style>
+</head>
+<body class="cyber-grid-bg text-on-background font-body-md text-body-md antialiased selection:bg-primary-container selection:text-on-primary-fixed overflow-x-hidden">
+<div class="flex min-h-screen w-full">
+<!-- Left SideNavBar (Desktop) -->
+<aside class="hidden lg:flex flex-col justify-between h-screen w-64 p-space-md bg-surface-container-low/80 dark:bg-surface-container-low/80 backdrop-blur-md border-r border-primary/20 dark:border-primary/20 sticky top-0 shrink-0 z-30">
+<div class="flex flex-col gap-space-lg">
+<!-- Brand Logo -->
+<div class="flex items-center gap-space-sm px-2 pt-1">
+<div aria-label="NetAudit glowing shield logo" class="w-9 h-9 rounded-lg bg-primary/15 border border-primary/40 flex items-center justify-center glow-cyan">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">shield</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md text-primary dark:text-primary tracking-tight">NetAudit</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">SECOPS · NOC v2.4</span>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Navegação Principal" class="flex flex-col gap-1">
+<a class="flex items-center gap-3 py-2.5 rounded-r-lg text-primary dark:text-primary font-bold border-l-2 border-primary dark:border-primary pl-3 bg-primary/10 hover:text-primary dark:hover:text-primary hover:bg-surface-container-high/50 dark:hover:bg-surface-container-high/50 transition-colors duration-150 active:scale-98" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span class="font-body-md text-body-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-r-lg text-on-surface-variant dark:text-on-surface-variant pl-3 hover:text-primary dark:hover:text-primary hover:bg-surface-container-high/50 dark:hover:bg-surface-container-high/50 transition-colors duration-150 active:scale-98" href="#">
+<span class="material-symbols-outlined text-[20px]">play_circle</span>
+<span class="font-body-md text-body-md">Executar Auditoria</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-r-lg text-on-surface-variant dark:text-on-surface-variant pl-3 hover:text-primary dark:hover:text-primary hover:bg-surface-container-high/50 dark:hover:bg-surface-container-high/50 transition-colors duration-150 active:scale-98" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span class="font-body-md text-body-md">Configuração</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-r-lg text-on-surface-variant dark:text-on-surface-variant pl-3 hover:text-primary dark:hover:text-primary hover:bg-surface-container-high/50 dark:hover:bg-surface-container-high/50 transition-colors duration-150 active:scale-98" href="#">
+<span class="material-symbols-outlined text-[20px]">history</span>
+<span class="font-body-md text-body-md">Histórico &amp; Comparação</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-r-lg text-on-surface-variant dark:text-on-surface-variant pl-3 hover:text-primary dark:hover:text-primary hover:bg-surface-container-high/50 dark:hover:bg-surface-container-high/50 transition-colors duration-150 active:scale-98" href="#">
+<span class="material-symbols-outlined text-[20px]">description</span>
+<span class="font-body-md text-body-md">Exportar Relatórios</span>
+</a>
+</nav>
+</div>
+<!-- Live Local Engine Status Card -->
+<div class="glass-panel rounded-xl border border-secondary/30 p-space-sm flex flex-col gap-2 glow-emerald">
+<div class="flex items-center justify-between border-b border-secondary/20 pb-1.5">
+<span class="font-label-sm text-label-sm text-secondary">STATUS DO MOTOR LOCAL</span>
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+</span>
+</div>
+<div class="flex flex-col gap-1.5 font-label-sm text-label-sm">
+<div class="flex items-center gap-2 text-on-surface">
+<span class="w-2 h-2 rounded-full bg-secondary shrink-0"></span>
+<span>Motor Rust OK</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-secondary shrink-0"></span>
+<span class="truncate">Ollama qwen2.5-coder:7b</span>
+</div>
+<div class="flex items-center gap-2 text-primary">
+<span class="w-2 h-2 rounded-full bg-primary shrink-0"></span>
+<span>Somente Leitura</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Shell -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- TopNavBar HUD Header -->
+<header class="sticky top-0 z-20 flex flex-wrap justify-between items-center gap-space-md w-full px-space-lg py-space-md bg-surface-container-low/80 dark:bg-surface-container-low/80 backdrop-blur-md">
+<div class="flex flex-wrap items-center gap-space-sm">
+<!-- Mobile Menu Button -->
+<button class="lg:hidden p-2 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high/50 transition-colors" onclick="toggleMobileNav()" type="button">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<h1 class="font-headline-sm text-headline-sm font-bold text-on-surface tracking-tight">
+            Dashboard de Segurança &amp; Rede — <span class="text-primary">NetAudit</span>
+</h1>
+<span class="px-2.5 py-0.5 rounded-full bg-primary/15 border border-primary/40 text-primary font-label-sm text-label-sm">
+            Modo Demo
+          </span>
+<div class="hidden sm:flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-surface-container border border-outline-variant/60 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px] text-secondary">router</span>
+<span>MikroTik RB4011iGS+ · RouterOS 7.10.0</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="p-2 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high/50 transition-colors relative" title="Notificações" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error"></span>
+</button>
+<button class="p-2 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high/50 transition-colors" title="Terminal SSH" type="button">
+<span class="material-symbols-outlined text-[20px]">terminal</span>
+</button>
+<button class="px-3.5 py-2 rounded-lg border border-primary/50 text-primary hover:bg-primary/10 font-label-md text-label-md transition-all active:scale-98 flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+<span>Exportar PDF</span>
+</button>
+<button class="px-4 py-2 rounded-lg bg-primary-container text-on-primary-fixed hover:bg-primary font-label-md text-label-md font-semibold transition-all active:scale-98 glow-cyan flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]">radar</span>
+<span>Nova Auditoria</span>
+</button>
+</div>
+</header>
+<!-- Dashboard Canvas -->
+<main class="flex-1 p-space-md lg:p-space-lg flex flex-col gap-space-lg max-w-[1600px] w-full mx-auto">
+<!-- ROW 1: Score Gauge, Severity KPIs & Live Telemetry Strip -->
+<section class="grid grid-cols-1 xl:grid-cols-12 gap-gutter">
+<!-- Radial Gauge Card (4 cols) -->
+<div class="xl:col-span-4 glass-panel rounded-xl border border-primary/25 p-space-md flex flex-col justify-between glow-cyan">
+<div class="flex items-center justify-between mb-2">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Score de Postura</h2>
+<span class="px-2 py-0.5 rounded bg-error/15 border border-error/40 text-error font-label-sm text-label-sm">EXPOSIÇÃO CRÍTICA</span>
+</div>
+<div class="flex flex-col sm:flex-row items-center gap-space-md my-auto">
+<!-- Radial SVG Gauge -->
+<div class="relative w-36 h-36 shrink-0 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 120 120">
+<circle cx="60" cy="60" fill="none" r="50" stroke="rgba(255,255,255,0.08)" stroke-width="10"></circle>
+<circle cx="60" cy="60" fill="none" r="50" stroke="url(#scoreGrad)" stroke-dasharray="314.16" stroke-dashoffset="257.6" stroke-linecap="round" stroke-width="10"></circle>
+<defs>
+<lineargradient id="scoreGrad" x1="0%" x2="100%" y1="0%" y2="0%">
+<stop offset="0%" stop-color="#ef4444"></stop>
+<stop offset="100%" stop-color="#f59e0b"></stop>
+</lineargradient>
+</defs>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="font-headline-lg text-headline-lg text-error">18<span class="text-body-md text-on-surface-variant">/100</span></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">RISCO ALTO</span>
+</div>
+</div>
+<!-- AI Executive Summary -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center gap-1.5 text-primary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[15px]">auto_awesome</span>
+<span>Resumo Executivo IA (Ollama)</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                  Superfície crítica detectada no MikroTik RB4011iGS+: serviços Winbox/API expostos na WAN, DNS aberto para amplificação e 2 CVEs críticos sem mitigação. Ação imediata recomendada.
+                </p>
+</div>
+</div>
+</div>
+<!-- Right 8 cols: 5 Severity KPI Cards + Live Telemetry Strip -->
+<div class="xl:col-span-8 flex flex-col gap-gutter justify-between">
+<!-- 5 Neon-accented Severity KPI Cards -->
+<div class="grid grid-cols-2 sm:grid-cols-5 gap-gutter">
+<!-- Crítico -->
+<div class="glass-panel rounded-xl border border-error/40 p-space-md flex flex-col justify-between bg-error/5">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-error">CRÍTICO</span>
+<span class="material-symbols-outlined text-error text-[18px]">gpp_maybe</span>
+</div>
+<div class="mt-2 font-headline-lg text-headline-lg text-on-surface">5</div>
+<div class="font-label-sm text-label-sm text-error/80">Ação Imediata</div>
+</div>
+<!-- Alto -->
+<div class="glass-panel rounded-xl border border-amber-500/40 p-space-md flex flex-col justify-between bg-amber-500/5">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-amber-400">ALTO</span>
+<span class="material-symbols-outlined text-amber-400 text-[18px]">warning</span>
+</div>
+<div class="mt-2 font-headline-lg text-headline-lg text-on-surface">7</div>
+<div class="font-label-sm text-label-sm text-amber-400/80">Prioridade 24h</div>
+</div>
+<!-- Médio -->
+<div class="glass-panel rounded-xl border border-yellow-400/35 p-space-md flex flex-col justify-between bg-yellow-400/5">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-yellow-300">MÉDIO</span>
+<span class="material-symbols-outlined text-yellow-300 text-[18px]">error_outline</span>
+</div>
+<div class="mt-2 font-headline-lg text-headline-lg text-on-surface">11</div>
+<div class="font-label-sm text-label-sm text-yellow-300/80">Hardening</div>
+</div>
+<!-- Baixo -->
+<div class="glass-panel rounded-xl border border-primary/40 p-space-md flex flex-col justify-between bg-primary/5">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-primary">BAIXO</span>
+<span class="material-symbols-outlined text-primary text-[18px]">info</span>
+</div>
+<div class="mt-2 font-headline-lg text-headline-lg text-on-surface">4</div>
+<div class="font-label-sm text-label-sm text-primary/80">Boas Práticas</div>
+</div>
+<!-- Info -->
+<div class="glass-panel rounded-xl border border-outline-variant/50 p-space-md flex flex-col justify-between col-span-2 sm:col-span-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">INFO</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">visibility</span>
+</div>
+<div class="mt-2 font-headline-lg text-headline-lg text-on-surface">0</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Informativo</div>
+</div>
+</div>
+<!-- Live Telemetry Strip -->
+<div class="glass-panel rounded-xl border border-primary/20 px-space-md py-3 flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Latência Gateway:</span>
+<span class="font-label-md text-label-md text-secondary font-semibold">14.6 ms</span>
+</div>
+<div class="h-4 w-px bg-outline-variant/40 hidden sm:block"></div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">DNS Médio:</span>
+<span class="font-label-md text-label-md text-amber-400 font-semibold">135 ms</span>
+</div>
+<div class="h-4 w-px bg-outline-variant/40 hidden sm:block"></div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">CPU Roteador:</span>
+<span class="font-label-md text-label-md text-error font-semibold">84%</span>
+</div>
+<div class="h-4 w-px bg-outline-variant/40 hidden sm:block"></div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Conntrack:</span>
+<span class="font-label-md text-label-md text-amber-400 font-semibold">79%</span>
+</div>
+<div class="h-4 w-px bg-outline-variant/40 hidden sm:block"></div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant">CVEs:</span>
+<span class="font-label-md text-label-md text-error font-semibold">5</span>
+</div>
+</div>
+</div>
+</section>
+<!-- ROW 2: Data-Dense Technological Charts Grid (6 Charts) -->
+<section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter">
+<!-- Chart 1: Radar Chart - Postura por Domínio -->
+<div class="glass-panel rounded-xl border border-primary/20 p-space-md flex flex-col justify-between">
+<div class="flex items-center justify-between mb-3">
+<h3 class="font-title-md text-title-md text-on-surface">Postura por Domínio</h3>
+<span class="font-label-sm text-label-sm text-primary">RADAR 5-EIXOS</span>
+</div>
+<div class="flex items-center justify-center py-2">
+<svg class="w-full max-w-[260px] h-48" viewbox="0 0 260 210">
+<!-- Radar Grid Polygons -->
+<polygon fill="none" points="130,25 215,85 182,180 78,180 45,85" stroke="rgba(6,182,212,0.18)" stroke-width="1"></polygon>
+<polygon fill="none" points="130,48 193,93 169,163 91,163 67,93" stroke="rgba(6,182,212,0.14)" stroke-width="1"></polygon>
+<polygon fill="none" points="130,72 171,101 156,146 104,146 89,101" stroke="rgba(6,182,212,0.12)" stroke-width="1"></polygon>
+<!-- Axes -->
+<line stroke="rgba(188,201,205,0.2)" stroke-width="1" x1="130" x2="130" y1="108" y2="25"></line>
+<line stroke="rgba(188,201,205,0.2)" stroke-width="1" x1="130" x2="215" y1="108" y2="85"></line>
+<line stroke="rgba(188,201,205,0.2)" stroke-width="1" x1="130" x2="182" y1="108" y2="180"></line>
+<line stroke="rgba(188,201,205,0.2)" stroke-width="1" x1="130" x2="78" y1="108" y2="180"></line>
+<line stroke="rgba(188,201,205,0.2)" stroke-width="1" x1="130" x2="45" y1="108" y2="85"></line>
+<!-- Data Polygon -->
+<polygon fill="rgba(6,182,212,0.25)" points="130,78 178,96 152,140 94,158 96,98" stroke="#4cd7f6" stroke-width="2"></polygon>
+<!-- Labels -->
+<text fill="#dfe2f1" font-family="JetBrains Mono" font-size="10" text-anchor="middle" x="130" y="15">MikroTik</text>
+<text fill="#dfe2f1" font-family="JetBrains Mono" font-size="10" text-anchor="start" x="225" y="88">LAN</text>
+<text fill="#dfe2f1" font-family="JetBrains Mono" font-size="10" text-anchor="middle" x="190" y="195">Wi-Fi</text>
+<text fill="#dfe2f1" font-family="JetBrains Mono" font-size="10" text-anchor="middle" x="70" y="195">Perf.</text>
+<text fill="#ffb4ab" font-family="JetBrains Mono" font-size="10" text-anchor="end" x="35" y="88">CVEs</text>
+</svg>
+</div>
+</div>
+<!-- Chart 2: Stacked Bar Chart - Achados por Categoria e Severidade -->
+<div class="glass-panel rounded-xl border border-primary/20 p-space-md flex flex-col justify-between">
+<div class="flex items-center justify-between mb-3">
+<h3 class="font-title-md text-title-md text-on-surface">Achados por Categoria e Severidade</h3>
+<span class="font-label-sm text-label-sm text-on-surface-variant">TOTAL: 27</span>
+</div>
+<div class="flex flex-col gap-3 my-auto">
+<!-- MikroTik -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-label-sm text-label-sm">
+<span class="text-on-surface">MikroTik</span>
+<span class="text-on-surface-variant">11 achados</span>
+</div>
+<div class="w-full h-3 rounded bg-surface-container-highest flex overflow-hidden">
+<div class="bg-error h-full" style="width: 27%" title="Crítico: 3"></div>
+<div class="bg-amber-500 h-full" style="width: 36%" title="Alto: 4"></div>
+<div class="bg-yellow-400 h-full" style="width: 27%" title="Médio: 3"></div>
+<div class="bg-primary h-full" style="width: 10%" title="Baixo: 1"></div>
+</div>
+</div>
+<!-- LAN -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-label-sm text-label-sm">
+<span class="text-on-surface">LAN</span>
+<span class="text-on-surface-variant">7 achados</span>
+</div>
+<div class="w-full h-3 rounded bg-surface-container-highest flex overflow-hidden">
+<div class="bg-error h-full" style="width: 14%"></div>
+<div class="bg-amber-500 h-full" style="width: 28%"></div>
+<div class="bg-yellow-400 h-full" style="width: 44%"></div>
+<div class="bg-primary h-full" style="width: 14%"></div>
+</div>
+</div>
+<!-- Wi-Fi -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-label-sm text-label-sm">
+<span class="text-on-surface">Wi-Fi</span>
+<span class="text-on-surface-variant">5 achados</span>
+</div>
+<div class="w-full h-3 rounded bg-surface-container-highest flex overflow-hidden">
+<div class="bg-error h-full" style="width: 20%"></div>
+<div class="bg-amber-500 h-full" style="width: 20%"></div>
+<div class="bg-yellow-400 h-full" style="width: 40%"></div>
+<div class="bg-primary h-full" style="width: 20%"></div>
+</div>
+</div>
+<!-- Performance -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between font-label-sm text-label-sm">
+<span class="text-on-surface">Performance</span>
+<span class="text-on-surface-variant">4 achados</span>
+</div>
+<div class="w-full h-3 rounded bg-surface-container-highest flex overflow-hidden">
+<div class="bg-amber-500 h-full" style="width: 25%"></div>
+<div class="bg-yellow-400 h-full" style="width: 50%"></div>
+<div class="bg-primary h-full" style="width: 25%"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-3 pt-2 font-label-sm text-label-sm text-on-surface-variant">
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-error"></span>Crítico</span>
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-amber-500"></span>Alto</span>
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-yellow-400"></span>Médio</span>
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-primary"></span>Baixo</span>
+</div>
+</div>
+<!-- Chart 3: Donut Chart - Distribuição de Severidades -->
+<div class="glass-panel rounded-xl border border-primary/20 p-space-md flex flex-col justify-between">
+<div class="flex items-center justify-between mb-3">
+<h3 class="font-title-md text-title-md text-on-surface">Distribuição de Severidades</h3>
+<span class="font-label-sm text-label-sm text-primary">27 ACHADOS</span>
+</div>
+<div class="flex items-center justify-around gap-4 my-auto">
+<div class="relative w-32 h-32 shrink-0">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 100 100">
+<circle cx="50" cy="50" fill="none" r="38" stroke="#ffb4ab" stroke-dasharray="44.2 238.76" stroke-dashoffset="0" stroke-width="14"></circle>
+<circle cx="50" cy="50" fill="none" r="38" stroke="#f59e0b" stroke-dasharray="61.9 238.76" stroke-dashoffset="-44.2" stroke-width="14"></circle>
+<circle cx="50" cy="50" fill="none" r="38" stroke="#facc15" stroke-dasharray="97.3 238.76" stroke-dashoffset="-106.1" stroke-width="14"></circle>
+<circle cx="50" cy="50" fill="none" r="38" stroke="#4cd7f6" stroke-dasharray="35.3 238.76" stroke-dashoffset="-203.4" stroke-width="14"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="font-headline-sm text-headline-sm text-on-surface">27</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">TOTAL</span>
+</div>
+</div>
+<div class="flex flex-col gap-2 font-label-sm text-label-sm">
+<div class="flex items-center justify-between gap-4">
+<span class="flex items-center gap-1.5 text-error"><span class="w-2.5 h-2.5 rounded-full bg-error"></span>Crítico</span>
+<span class="text-on-surface font-semibold">18.5%</span>
+</div>
+<div class="flex items-center justify-between gap-4">
+<span class="flex items-center gap-1.5 text-amber-400"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Alto</span>
+<span class="text-on-surface font-semibold">25.9%</span>
+</div>
+<div class="flex items-center justify-between gap-4">
+<span class="flex items-center gap-1.5 text-yellow-300"><span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>Médio</span>
+<span class="text-on-surface font-semibold">40.7%</span>
+</div>
+<div class="flex items-center justify-between gap-4">
+<span class="flex items-center gap-1.5 text-primary"><span class="w-2.5 h-2.5 rounded-full bg-primary"></span>Baixo</span>
+<span class="text-on-surface font-semibold">14.9%</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Chart 4: Multi-metric Telemetry & Resource Gauges -->
+<div class="glass-panel rounded-xl border border-primary/20 p-space-md flex flex-col justify-between">
+<div class="flex items-center justify-between mb-3">
+<h3 class="font-title-md text-title-md text-on-surface">Latência vs Jitter vs DNS (ms)</h3>
+<span class="font-label-sm text-label-sm text-secondary">TEMPO REAL</span>
+</div>
+<div class="h-24 flex items-end gap-1.5 pt-2 pb-1 border-b border-outline-variant/40">
+<div class="flex-1 bg-primary/40 hover:bg-primary rounded-t h-[35%] transition-all" title="12ms"></div>
+<div class="flex-1 bg-primary/40 hover:bg-primary rounded-t h-[45%] transition-all" title="15ms"></div>
+<div class="flex-1 bg-amber-500/60 hover:bg-amber-400 rounded-t h-[75%] transition-all" title="110ms DNS"></div>
+<div class="flex-1 bg-primary/40 hover:bg-primary rounded-t h-[40%] transition-all" title="14ms"></div>
+<div class="flex-1 bg-error/60 hover:bg-error rounded-t h-[92%] transition-all" title="135ms Pico"></div>
+<div class="flex-1 bg-primary/40 hover:bg-primary rounded-t h-[38%] transition-all" title="13ms"></div>
+<div class="flex-1 bg-secondary/50 hover:bg-secondary rounded-t h-[30%] transition-all" title="10ms"></div>
+<div class="flex-1 bg-amber-500/60 hover:bg-amber-400 rounded-t h-[65%] transition-all" title="95ms DNS"></div>
+</div>
+<!-- Resource Gauges -->
+<div class="grid grid-cols-4 gap-2 pt-3 font-label-sm text-label-sm">
+<div class="flex flex-col gap-1">
+<span class="text-on-surface-variant">CPU</span>
+<span class="text-error font-semibold">84%</span>
+<div class="h-1.5 rounded bg-surface-container-highest overflow-hidden"><div class="h-full bg-error w-[84%]"></div></div>
+</div>
+<div class="flex flex-col gap-1">
+<span class="text-on-surface-variant">RAM</span>
+<span class="text-primary font-semibold">62%</span>
+<div class="h-1.5 rounded bg-surface-container-highest overflow-hidden"><div class="h-full bg-primary w-[62%]"></div></div>
+</div>
+<div class="flex flex-col gap-1">
+<span class="text-on-surface-variant">Conntrack</span>
+<span class="text-amber-400 font-semibold">79%</span>
+<div class="h-1.5 rounded bg-surface-container-highest overflow-hidden"><div class="h-full bg-amber-500 w-[79%]"></div></div>
+</div>
+<div class="flex flex-col gap-1">
+<span class="text-on-surface-variant">Loss</span>
+<span class="text-secondary font-semibold">0.2%</span>
+<div class="h-1.5 rounded bg-surface-container-highest overflow-hidden"><div class="h-full bg-secondary w-[8%]"></div></div>
+</div>
+</div>
+</div>
+<!-- Chart 5: Wi-Fi Spectrum Chart -->
+<div class="glass-panel rounded-xl border border-primary/20 p-space-md flex flex-col justify-between">
+<div class="flex items-center justify-between mb-3">
+<h3 class="font-title-md text-title-md text-on-surface">Sinal e Canais Wi-Fi (2.4 / 5 GHz)</h3>
+<span class="px-2 py-0.5 rounded bg-error/15 border border-error/40 text-error font-label-sm text-label-sm">WPS ATIVO</span>
+</div>
+<div class="flex flex-col gap-2.5 my-auto font-label-sm text-label-sm">
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container border border-error/30">
+<div class="flex flex-col">
+<span class="text-on-surface font-semibold">Corp-Guest-2G (Ch 6)</span>
+<span class="text-error">WPA2-PSK + WPS PIN Ativo</span>
+</div>
+<span class="text-error font-semibold">-42 dBm</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container border border-amber-500/30">
+<div class="flex flex-col">
+<span class="text-on-surface font-semibold">IoT-Legacy (Ch 11)</span>
+<span class="text-amber-400">TKIP Habilitado (Fraco)</span>
+</div>
+<span class="text-amber-400 font-semibold">-58 dBm</span>
+</div>
+<div class="flex items-center justify-between p-2 rounded-lg bg-surface-container border border-secondary/30">
+<div class="flex flex-col">
+<span class="text-on-surface font-semibold">NetOps-5G (Ch 36)</span>
+<span class="text-secondary">WPA3-SAE / AES</span>
+</div>
+<span class="text-secondary font-semibold">-39 dBm</span>
+</div>
+</div>
+</div>
+<!-- Chart 6: LAN Inventory Chart -->
+<div class="glass-panel rounded-xl border border-primary/20 p-space-md flex flex-col justify-between">
+<div class="flex items-center justify-between mb-3">
+<h3 class="font-title-md text-title-md text-on-surface">Hosts LAN por Tipo e Portas Expostas</h3>
+<span class="font-label-sm text-label-sm text-primary">48 HOSTS</span>
+</div>
+<div class="flex flex-col gap-2.5 my-auto font-label-sm text-label-sm">
+<div class="flex items-center gap-3">
+<span class="w-24 text-on-surface-variant">Router</span>
+<div class="flex-1 h-2.5 rounded bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-error w-[85%]"></div>
+</div>
+<span class="w-16 text-right text-error">2 (8291)</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="w-24 text-on-surface-variant">Server</span>
+<div class="flex-1 h-2.5 rounded bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-amber-500 w-[60%]"></div>
+</div>
+<span class="w-16 text-right text-amber-400">6 (3389)</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="w-24 text-on-surface-variant">Workstation</span>
+<div class="flex-1 h-2.5 rounded bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-primary w-[75%]"></div>
+</div>
+<span class="w-16 text-right text-primary">22 (445)</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="w-24 text-on-surface-variant">IoT</span>
+<div class="flex-1 h-2.5 rounded bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-yellow-400 w-[45%]"></div>
+</div>
+<span class="w-16 text-right text-yellow-300">14 (23)</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="w-24 text-on-surface-variant">Unknown</span>
+<div class="flex-1 h-2.5 rounded bg-surface-container-highest overflow-hidden">
+<div class="h-full bg-outline w-[20%]"></div>
+</div>
+<span class="w-16 text-right text-on-surface-variant">4 (N/A)</span>
+</div>
+</div>
+</div>
+</section>
+<!-- ROW 3: Correlated CVEs Panel & Prioritized Findings Table -->
+<section class="grid grid-cols-1 xl:grid-cols-12 gap-gutter">
+<!-- Correlated CVEs Panel (4 cols) -->
+<div class="xl:col-span-4 glass-panel rounded-xl border border-error/30 p-space-md flex flex-col gap-space-md">
+<div class="flex items-center justify-between border-b border-outline-variant/40 pb-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-error text-[20px]">bug_report</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">CVEs Correlacionados</h3>
+</div>
+<span class="px-2 py-0.5 rounded bg-error/15 border border-error/40 text-error font-label-sm text-label-sm">5 ATIVOS</span>
+</div>
+<!-- CVE-2023-30799 -->
+<div class="p-3 rounded-lg bg-surface-container border border-error/30 flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-error font-bold">CVE-2023-30799</span>
+<span class="px-2 py-0.5 rounded bg-error/20 border border-error/40 text-error font-label-sm text-label-sm">CVSS 9.1 · Crítico</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Escalação de privilégios no MikroTik RouterOS via interface Winbox/HTTP para administradores autenticados.
+              </p>
+</div>
+<!-- CVE-2019-0708 -->
+<div class="p-3 rounded-lg bg-surface-container border border-error/30 flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-error font-bold">CVE-2019-0708</span>
+<span class="px-2 py-0.5 rounded bg-error/20 border border-error/40 text-error font-label-sm text-label-sm">CVSS 9.8 · Crítico</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                BlueKeep RCE detectado em host Windows Server na sub-rede LAN (porta 3389/TCP exposta sem NLA).
+              </p>
+</div>
+</div>
+<!-- Prioritized Findings Table (8 cols) -->
+<div class="xl:col-span-8 glass-panel rounded-xl border border-primary/25 p-space-md flex flex-col gap-space-md overflow-hidden">
+<div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/40 pb-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">security</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Achados Priorizados</h3>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">CLIQUE EM "GERAR SCRIPT" PARA REMEDIAÇÃO</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-primary/20 font-label-sm text-label-sm text-on-surface-variant">
+<th class="py-2.5 px-3">Severidade</th>
+<th class="py-2.5 px-3">ID da Regra</th>
+<th class="py-2.5 px-3">Título / Descrição</th>
+<th class="py-2.5 px-3">Evidência Mascarada</th>
+<th class="py-2.5 px-3 text-right">Ação</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-primary/10 font-body-sm text-body-sm">
+<tr class="hover:bg-surface-container-high/40 transition-colors">
+<td class="py-3 px-3">
+<span class="px-2 py-0.5 rounded bg-error/15 border border-error/40 text-error font-label-sm text-label-sm">Crítico</span>
+</td>
+<td class="py-3 px-3 font-label-md text-label-md text-primary">MTK-006</td>
+<td class="py-3 px-3 text-on-surface font-medium">Winbox exposto na interface WAN (0.0.0.0/0)</td>
+<td class="py-3 px-3 font-label-sm text-label-sm text-on-surface-variant">ip service winbox port=8291 addr=0.0.0.0/0</td>
+<td class="py-3 px-3 text-right">
+<button class="px-2.5 py-1 rounded border border-primary/50 text-primary hover:bg-primary/15 font-label-sm text-label-sm transition-colors" onclick="openScriptModal('MTK-006')" type="button">
+                        Gerar Script
+                      </button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high/40 transition-colors">
+<td class="py-3 px-3">
+<span class="px-2 py-0.5 rounded bg-error/15 border border-error/40 text-error font-label-sm text-label-sm">Crítico</span>
+</td>
+<td class="py-3 px-3 font-label-md text-label-md text-primary">MTK-008</td>
+<td class="py-3 px-3 text-on-surface font-medium">DNS Allow Remote Requests aberto para WAN</td>
+<td class="py-3 px-3 font-label-sm text-label-sm text-on-surface-variant">ip dns allow-remote-requests=yes</td>
+<td class="py-3 px-3 text-right">
+<button class="px-2.5 py-1 rounded border border-primary/50 text-primary hover:bg-primary/15 font-label-sm text-label-sm transition-colors" onclick="openScriptModal('MTK-008')" type="button">
+                        Gerar Script
+                      </button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high/40 transition-colors">
+<td class="py-3 px-3">
+<span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-400 font-label-sm text-label-sm">Alto</span>
+</td>
+<td class="py-3 px-3 font-label-md text-label-md text-primary">LAN-004</td>
+<td class="py-3 px-3 text-on-surface font-medium">Host RDP (3389/TCP) vulnerável a BlueKeep</td>
+<td class="py-3 px-3 font-label-sm text-label-sm text-on-surface-variant">192.168.88.***:3389 (NLA=disabled)</td>
+<td class="py-3 px-3 text-right">
+<button class="px-2.5 py-1 rounded border border-primary/50 text-primary hover:bg-primary/15 font-label-sm text-label-sm transition-colors" onclick="openScriptModal('LAN-004')" type="button">
+                        Gerar Script
+                      </button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high/40 transition-colors">
+<td class="py-3 px-3">
+<span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-400 font-label-sm text-label-sm">Alto</span>
+</td>
+<td class="py-3 px-3 font-label-md text-label-md text-primary">WIFI-001</td>
+<td class="py-3 px-3 text-on-surface font-medium">WPS PIN ativo no perfil Corp-Guest-2G</td>
+<td class="py-3 px-3 font-label-sm text-label-sm text-on-surface-variant">wps-mode=push-button-virtual-only</td>
+<td class="py-3 px-3 text-right">
+<button class="px-2.5 py-1 rounded border border-primary/50 text-primary hover:bg-primary/15 font-label-sm text-label-sm transition-colors" onclick="openScriptModal('WIFI-001')" type="button">
+                        Gerar Script
+                      </button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</main>
+</div>
+</div>
+<!-- Script Remediation Modal -->
+<div class="fixed inset-0 z-50 hidden items-center justify-center bg-surface-container-lowest/80 backdrop-blur-sm p-4" id="scriptModal">
+<div class="glass-panel rounded-xl border border-primary/40 max-w-lg w-full p-space-md glow-cyan flex flex-col gap-space-md">
+<div class="flex items-center justify-between border-b border-primary/20 pb-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">terminal</span>
+<h4 class="font-headline-sm text-headline-sm text-on-surface" id="modalTitle">Script de Remediação</h4>
+</div>
+<button class="text-on-surface-variant hover:text-primary" onclick="closeScriptModal()" type="button">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<pre class="p-3 rounded-lg bg-surface-container-lowest border border-outline-variant/50 font-label-sm text-label-sm text-secondary overflow-x-auto" id="modalCode"></pre>
+<div class="flex justify-end gap-2">
+<button class="px-3 py-1.5 rounded-lg border border-outline-variant text-on-surface-variant hover:text-on-surface font-label-md text-label-md" onclick="closeScriptModal()" type="button">Fechar</button>
+<button class="px-4 py-1.5 rounded-lg bg-primary-container text-on-primary-fixed font-label-md text-label-md font-semibold" onclick="closeScriptModal()" type="button">Copiar Script</button>
+</div>
+</div>
+</div>
+<script>
+    const scripts = {
+      'MTK-006': '/ip service set winbox address=192.168.88.0/24\n/ip firewall filter add chain=input protocol=tcp dst-port=8291 in-interface-list=WAN action=drop comment="NetAudit: Bloquear Winbox WAN"',
+      'MTK-008': '/ip firewall filter add chain=input protocol=udp dst-port=53 in-interface-list=WAN action=drop comment="NetAudit: Bloquear DNS WAN"\n/ip firewall filter add chain=input protocol=tcp dst-port=53 in-interface-list=WAN action=drop',
+      'LAN-004': '# Aplicar patch KB4499175 (CVE-2019-0708) e habilitar NLA:\nSet-ItemProperty -Path "HKLM:\\System\\CurrentControlSet\\Control\\Terminal Server\\WinStations\\RDP-Tcp" -Name "UserAuthentication" -Value 1',
+      'WIFI-001': '/interface wireless security-profiles set [find name="Corp-Guest-2G"] wps-mode=disabled'
+    };
+
+    function openScriptModal(ruleId) {
+      document.getElementById('modalTitle').textContent = 'Script de Remediação — ' + ruleId;
+      document.getElementById('modalCode').textContent = scripts[ruleId] || '# Script não disponível';
+      const modal = document.getElementById('scriptModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeScriptModal() {
+      const modal = document.getElementById('scriptModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleMobileNav() {
+      const aside = document.querySelector('aside');
+      aside.classList.toggle('hidden');
+      aside.classList.toggle('fixed');
+      aside.classList.toggle('inset-y-0');
+      aside.classList.toggle('left-0');
+    }
+  </script>
+</body></html>

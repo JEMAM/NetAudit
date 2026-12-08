@@ -1,0 +1,45 @@
+# Rust (core/)
+core/target/
+**/*.rs.bk
+
+# Python (agents/)
+agents/.venv/
+.venv/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/*.egg-info/
+agents/*.egg-info/
+.coverage
+htmlcov/
+
+# Node.js / Next.js (web/)
+web/node_modules/
+web/.next/
+web/out/
+web/next-env.d.ts
+npm-debug.log*
+
+# Dados locais, bancos SQLite e LanceDB (nunca versionar)
+data/
+*.db
+*.sqlite
+*.sqlite3
+lancedb/
+
+# Empacotamento e artefatos gerados (subir apenas em GitHub Releases)
+dist/
+build/
+*.zip
+*.sha256
+*.exe
+
+# Variáveis de ambiente e segredos
+.env
+.env.local
+.env.*.local
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+*.log

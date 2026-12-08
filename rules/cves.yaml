@@ -1,0 +1,61 @@
+cves:
+  - id: CVE-2018-14847
+    product: mikrotik_routeros
+    affected_before_v6: "6.42.1"
+    affected_before_v7: "7.0.0"
+    cvss: 9.1
+    severity: critical
+    summary: Falha de directory traversal na interface Winbox permitindo leitura de credenciais sem autenticação.
+    remediation: "Atualize o RouterOS e restrinja a porta 8291 apenas à rede de gerência."
+
+  - id: CVE-2019-3977
+    product: mikrotik_routeros
+    affected_before_v6: "6.45.7"
+    affected_before_v7: "7.0.0"
+    cvss: 7.5
+    severity: high
+    summary: Envenenamento de cache DNS e manipulação de pacotes de atualização quando DNS/fetch estão expostos.
+    remediation: "Atualize o RouterOS, bloqueie DNS na WAN e valide integridade dos scripts."
+
+  - id: CVE-2023-30799
+    product: mikrotik_routeros
+    affected_before_v6: "6.49.8"
+    affected_before_v7: "7.10.2"
+    cvss: 9.1
+    severity: critical
+    summary: Escalação de privilégios para super-admin por usuário autenticado via interface Winbox/HTTP.
+    remediation: "Atualize imediatamente para RouterOS >= 7.16.0 (ou 6.49.17 LTS) e desative acesso administrativo na WAN."
+
+  - id: CVE-2023-32154
+    product: mikrotik_routeros
+    affected_before_v6: "6.49.8"
+    affected_before_v7: "7.11.0"
+    cvss: 7.5
+    severity: high
+    summary: Buffer overflow no processamento de ICMPv6 Router Advertisement permitindo DoS ou execução remota.
+    remediation: "Atualize o RouterOS e filtre pacotes IPv6 RA não confiáveis."
+
+  - id: CVE-2024-54772
+    product: mikrotik_routeros
+    affected_before_v6: "6.49.17"
+    affected_before_v7: "7.16.0"
+    cvss: 7.5
+    severity: high
+    summary: Vulnerabilidade de esgotamento de recursos/DoS via processamento de pacotes de descoberta/serviços de gerência expostos.
+    remediation: "Atualize para >= 7.16.0 e restrinja todos os serviços de gerência."
+
+  - id: CVE-2017-0144
+    product: smb_lan
+    port: 445
+    cvss: 8.1
+    severity: high
+    summary: Exposição de serviço SMBv1/SMB (porta 445) suscetível a movimento lateral tipo EternalBlue se não atualizado.
+    remediation: "Desative SMBv1, mantenha patches em dia e bloqueie porta 445 entre segmentos."
+
+  - id: CVE-2019-0708
+    product: rdp_lan
+    port: 3389
+    cvss: 9.8
+    severity: critical
+    summary: Serviço RDP (3389) exposto na rede sem NLA/segmentação, alvo recorrente de força bruta e BlueKeep em sistemas legados.
+    remediation: "Habilite NLA, exija VPN para acesso remoto e restrinja RDP por firewall."

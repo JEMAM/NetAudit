@@ -1,0 +1,33 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/netaudit-common",
+    "crates/net-scan",
+    "crates/wifi-scan",
+    "crates/ros-client",
+    "crates/perf-test",
+    "crates/checks",
+    "crates/netaudit-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+anyhow = "1.0"
+clap = { version = "4.5", features = ["derive"] }
+ipnet = "2.10"
+regex = "1.11"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde_yaml = "0.9"
+thiserror = "2.0"
+tokio = { version = "1.43", features = ["rt-multi-thread", "net", "time", "sync", "process", "io-util", "macros"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12", "logging"] }
+rustls-pki-types = "1.11"
+webpki-roots = "0.26"
+keyring = { version = "3.6", features = ["windows-native", "sync-secret-service", "apple-native"] }
+russh = "0.49"
+async-trait = "0.1"

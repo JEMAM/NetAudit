@@ -1,0 +1,124 @@
+rules:
+  - id: PERF-001
+    category: performance
+    title: Latência ou jitter elevado para o gateway local
+    description: Latência > 10 ms ou jitter > 5 ms até o gateway indica saturação de enlace local, interferência Wi-Fi ou gargalo de bridge/CPU.
+    severity: medium
+    condition:
+      type: float_gt
+      field: performance.gateway_latency_ms
+      value: 10.0
+    evidence_template: "Latência média ao gateway: {value} ms (limite recomendado <= 10 ms)."
+    remediation: "Verifique cabos/duplex, interferência Wi-Fi e uso de CPU no roteador."
+    routeros_commands: []
+    rollback_commands: []
+    cve_refs: []
+
+  - id: PERF-002
+    category: performance
+    title: Perda de pacotes ou jitter elevado para a Internet
+    description: Perda de pacotes > 1% ou latência externa elevada compromete VoIP, videochamadas e sessões VPN/SSH.
+    severity: high
+    condition:
+      type: float_gt
+      field: performance.internet_packet_loss_pct
+      value: 1.0
+    evidence_template: "Perda de pacotes externa detectada: {value}%."
+    remediation: "Inspecione qualidade do link WAN, estatísticas de erros da interface e filas de upload (bufferbloat)."
+    routeros_commands: []
+    rollback_commands: []
+    cve_refs: []
+
+  - id: PERF-003
+    category: performance
+    title: Resolução DNS lenta
+    description: Tempo de resposta DNS superior a 80 ms adiciona atraso perceptível a todas as conexões iniciais.
+    severity: medium
+    condition:
+      type: float_gt
+      field: performance.dns_avg_ms
+      value: 80.0
+    evidence_template: "Latência média DNS: {value} ms (limite recomendado <= 80 ms)."
+    remediation: "Configure cache DNS local no RouterOS com upstreams rápidos (1.1.1.1 / 9.9.9.9) e verifique tamanho do cache."
+    routeros_commands:
+      - "/ip dns set cache-size=4096KiB servers=1.1.1.1,9.9.9.9"
+    rollback_commands: []
+    cve_refs: []
+
+  - id: PERF-004
+    category: performance
+    title: MTU/MSS subótimo detectado (possível fragmentação PPPoE/VPN)
+    description: MTU efetivo abaixo de 1492/1500 sem ajuste de MSS causa lentidão ou falhas em carregamento de páginas HTTPS.
+    severity: low
+    condition:
+      type: count_lt
+      field: performance.effective_mtu
+      value: 1480
+    evidence_template: "MTU efetivo medido: {value} bytes (abaixo de 1480)."
+    remediation: "Ajuste change-mss nas regras mangle para links PPPoE/túneis (clamp-to-pmtu)."
+    routeros_commands:
+      - "/ip firewall mangle add chain=forward protocol=tcp tcp-flags=syn action=change-mss new-mss=clamp-to-pmtu passthrough=yes comment=\"NetAudit: clamp MSS\""
+    rollback_commands:
+      - "/ip firewall mangle remove [find comment=\"NetAudit: clamp MSS\"]"
+    cve_refs: []
+
+  - id: PERF-005
+    category: performance
+    title: Uso elevado de CPU ou memória RAM no roteador
+    description: CPU > 75% ou RAM > 80% sob carga normal indica falta de FastTrack, filas pesadas ou ataque em andamento.
+    severity: high
+    condition:
+      type: float_gt
+      field: performance.router_cpu_pct
+      value: 75.0
+    evidence_template: "Uso de CPU do roteador em {value}%."
+    remediation: "Habilite FastTrack, revise regras de firewall com log excessivo e desative serviços ociosos."
+    routeros_commands: []
+    rollback_commands: []
+    cve_refs: []
+
+  - id: PERF-006
+    category: performance
+    title: Ausência de QoS / gerenciamento de filas (CAKE / fq_codel / Simple Queue)
+    description: Sem filas inteligentes (fq_codel/CAKE), uploads saturados causam bufferbloat e picos de latência.
+    severity: medium
+    condition:
+      type: bool_false
+      field: performance.qos_configured
+    evidence_template: "Nenhuma fila ativa (queue simple / queue tree com fq_codel ou CAKE) configurada."
+    remediation: "Configure fila CAKE ou fq_codel para mitigar bufferbloat no uplink WAN."
+    routeros_commands:
+      - "/queue type add name=netaudit-fq-codel kind=fq-codel"
+    rollback_commands:
+      - "/queue type remove [find name=netaudit-fq-codel]"
+    cve_refs: []
+
+  - id: PERF-007
+    category: performance
+    title: Tabela de rastreamento de conexões (conntrack) elevada
+    description: Alto número de entradas na tabela conntrack (> 70% da capacidade) pode causar descarte de novos fluxos.
+    severity: medium
+    condition:
+      type: float_gt
+      field: performance.conntrack_usage_pct
+      value: 70.0
+    evidence_template: "Uso da tabela conntrack em {value}% da capacidade configurada."
+    remediation: "Verifique possíveis floods, P2P excessivo ou ajuste timeouts TCP/UDP em /ip firewall connection tracking."
+    routeros_commands: []
+    rollback_commands: []
+    cve_refs: []
+
+  - id: PERF-008
+    category: performance
+    title: Erros ou descartes (drops) em interfaces de rede
+    description: Contadores de rx/tx-errors ou drops indicam cabos defeituosos, incompatibilidade de duplex ou sobrecarga de buffer.
+    severity: medium
+    condition:
+      type: count_gt
+      field: performance.interface_errors_total
+      value: 0
+    evidence_template: "Total de erros/drops acumulados nas interfaces do roteador: {value}."
+    remediation: "Inspecione cabeamento, conectores SFP/RJ45 e negociação de velocidade das portas afetadas."
+    routeros_commands: []
+    rollback_commands: []
+    cve_refs: []

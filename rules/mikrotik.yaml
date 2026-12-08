@@ -1,0 +1,413 @@
+rules:
+  - id: MTK-001
+    category: mikrotik
+    title: Versão do RouterOS desatualizada
+    description: Verifica se o RouterOS v6 (< 6.49.17) ou v7 (< 7.16.0) está desatualizado e sujeito a vulnerabilidades conhecidas.
+    severity: critical
+    condition:
+      type: version_lt
+      field: mikrotik.routeros_version
+      value: "7.16.0"
+      v6_min: "6.49.17"
+    evidence_template: "Versão detectada: {value} (recomendado >= 7.16.0 ou 6.49.17 LTS)"
+    remediation: "Atualize o RouterOS para a versão estável mais recente via /system package update e reinicie após backup."
+    routeros_commands:
+      - "/system package update set channel=stable"
+      - "/system package update check-for-updates"
+    rollback_commands:
+      - "/system backup load name=netaudit-pre-fix"
+    cve_refs:
+      - CVE-2023-30799
+      - CVE-2023-32154
+
+  - id: MTK-002
+    category: mikrotik
+    title: Upgrade de firmware RouterBOARD pendente
+    description: O firmware da RouterBOARD difere da versão atual instalada, podendo causar instabilidades ou manter bugs corrigidos.
+    severity: medium
+    condition:
+      type: field_ne
+      field: mikrotik.routerboard_current_firmware
+      compare_field: mikrotik.routerboard_upgrade_firmware
+    evidence_template: "Firmware atual: {value} | Upgrade disponível: {compare_value}"
+    remediation: "Execute /system routerboard upgrade e reinicie o equipamento na janela de manutenção."
+    routeros_commands:
+      - "/system routerboard upgrade"
+    rollback_commands:
+      - "/system routerboard settings print"
+    cve_refs: []
+
+  - id: MTK-003
+    category: mikrotik
+    title: Usuário padrão 'admin' ativo
+    description: A conta padrão 'admin' permanece habilitada, facilitando ataques de força bruta e enumeração de credenciais.
+    severity: high
+    condition:
+      type: list_any_match
+      field: mikrotik.users
+      match_field: name
+      match_value: "admin"
+      extra_field: disabled
+      extra_value: false
+    evidence_template: "Usuário padrão 'admin' ativo encontrado com grupo full."
+    remediation: "Crie um usuário administrativo nominal com senha forte e desabilite o usuário 'admin'."
+    routeros_commands:
+      - "/user disable admin"
+    rollback_commands:
+      - "/user enable admin"
+    cve_refs:
+      - CVE-2023-30799
+
+  - id: MTK-004
+    category: mikrotik
+    title: Política de senhas fracas ou usuários sem complexidade
+    description: Detecta usuários sem política de senha forte ou com indícios de senha fraca/vazia.
+    severity: high
+    condition:
+      type: bool_true
+      field: mikrotik.weak_password_policy
+    evidence_template: "Política de senha forte desativada ou usuário com senha fraca/padrão detectado."
+    remediation: "Habilite minimum-password-length >= 12 e exija caracteres mistos em /user settings."
+    routeros_commands:
+      - "/user settings set minimum-password-length=12 minimum-categories=3"
+    rollback_commands:
+      - "/user settings set minimum-password-length=0 minimum-categories=0"
+    cve_refs: []
+
+  - id: MTK-005
+    category: mikrotik
+    title: Serviços inseguros habilitados (Telnet, FTP, WWW ou API sem TLS)
+    description: Protocolos em texto claro expõem credenciais e comandos na rede local ou WAN.
+    severity: high
+    condition:
+      type: list_any_in
+      field: mikrotik.enabled_insecure_services
+      values: ["telnet", "ftp", "www", "api"]
+    evidence_template: "Serviços em texto claro ativos: {value}"
+    remediation: "Desabilite telnet, ftp, www e api (mantendo apenas ssh e api-ssl/winbox restritos)."
+    routeros_commands:
+      - "/ip service disable telnet"
+      - "/ip service disable ftp"
+      - "/ip service disable www"
+      - "/ip service disable api"
+    rollback_commands:
+      - "/ip service enable api"
+    cve_refs:
+      - CVE-2018-14847
+
+  - id: MTK-006
+    category: mikrotik
+    title: Winbox, SSH ou API-SSL expostos na interface WAN
+    description: Serviços de gerência acessíveis a partir da interface WAN aumentam drasticamente a superfície de ataque.
+    severity: critical
+    condition:
+      type: bool_true
+      field: mikrotik.management_exposed_wan
+    evidence_template: "Serviços de administração (Winbox/SSH/API-SSL) aceitos na chain input pela WAN."
+    remediation: "Bloqueie acesso administrativo vindo da lista de interfaces WAN no firewall."
+    routeros_commands:
+      - "/ip firewall filter add chain=input in-interface-list=WAN protocol=tcp dst-port=22,8291,8728,8729 action=drop comment=\"NetAudit: drop mgmt WAN\""
+    rollback_commands:
+      - "/ip firewall filter remove [find comment=\"NetAudit: drop mgmt WAN\"]"
+    cve_refs:
+      - CVE-2018-14847
+      - CVE-2023-30799
+
+  - id: MTK-007
+    category: mikrotik
+    title: Serviços IP sem restrição de endereço de origem
+    description: Serviços habilitados em /ip service sem campo 'address' definido aceitam conexões de qualquer sub-rede.
+    severity: medium
+    condition:
+      type: bool_true
+      field: mikrotik.services_without_address_restriction
+    evidence_template: "Um ou mais serviços habilitados (ssh/winbox/api-ssl) não possuem restrição de sub-rede em address."
+    remediation: "Restrinja address nos serviços de gerência apenas à sub-rede administrativa."
+    routeros_commands:
+      - "/ip service set ssh address=192.168.88.0/24"
+      - "/ip service set winbox address=192.168.88.0/24"
+      - "/ip service set api-ssl address=192.168.88.0/24"
+    rollback_commands:
+      - "/ip service set ssh address=0.0.0.0/0"
+      - "/ip service set winbox address=0.0.0.0/0"
+    cve_refs: []
+
+  - id: MTK-008
+    category: mikrotik
+    title: Firewall sem regra padrão de drop na chain input da WAN
+    description: Sem uma regra explícita de drop para tráfego não autorizado vindo da WAN, o roteador fica exposto.
+    severity: critical
+    condition:
+      type: bool_false
+      field: mikrotik.firewall_has_wan_input_drop
+    evidence_template: "Nenhuma regra action=drop na chain=input para in-interface-list=WAN detectada."
+    remediation: "Adicione regra drop ao final da chain input para pacotes vindos da WAN."
+    routeros_commands:
+      - "/ip firewall filter add chain=input in-interface-list=WAN action=drop comment=\"NetAudit: drop all not from LAN\""
+    rollback_commands:
+      - "/ip firewall filter remove [find comment=\"NetAudit: drop all not from LAN\"]"
+    cve_refs: []
+
+  - id: MTK-009
+    category: mikrotik
+    title: Ausência de regra stateful established/related no firewall
+    description: O firewall não possui regra aceitando conexões established,related,untracked no início das chains.
+    severity: high
+    condition:
+      type: bool_false
+      field: mikrotik.firewall_has_established_related
+    evidence_template: "Regra connection-state=established,related ausente nas chains input/forward."
+    remediation: "Adicione aceitação stateful para conexões estabelecidas e relacionadas e drop de invalid."
+    routeros_commands:
+      - "/ip firewall filter add chain=input connection-state=established,related,untracked action=accept comment=\"NetAudit: accept established,related\""
+      - "/ip firewall filter add chain=input connection-state=invalid action=drop comment=\"NetAudit: drop invalid\""
+    rollback_commands:
+      - "/ip firewall filter remove [find comment=\"NetAudit: accept established,related\"]"
+    cve_refs: []
+
+  - id: MTK-010
+    category: mikrotik
+    title: Ausência de FastTrack para conexões established/related
+    description: Sem FastTrack na chain forward, todo pacote passa pelo caminho lento da CPU, reduzindo throughput.
+    severity: medium
+    condition:
+      type: bool_false
+      field: mikrotik.firewall_has_fasttrack
+    evidence_template: "Regra action=fasttrack-connection não encontrada em /ip firewall filter."
+    remediation: "Habilite fasttrack-connection na chain forward para established,related."
+    routeros_commands:
+      - "/ip firewall filter add chain=forward action=fasttrack-connection connection-state=established,related hw-offload=yes comment=\"NetAudit: fasttrack\""
+    rollback_commands:
+      - "/ip firewall filter remove [find comment=\"NetAudit: fasttrack\"]"
+    cve_refs: []
+
+  - id: MTK-011
+    category: mikrotik
+    title: Regras NAT / Port-Forward excessivas ou amplas
+    description: Existem regras dst-nat redirecionando portas sensíveis ou intervalos amplos da WAN para a LAN.
+    severity: high
+    condition:
+      type: count_gt
+      field: mikrotik.risky_dstnat_count
+      value: 0
+    evidence_template: "Foram encontradas {value} regra(s) dst-nat expondo portas internas para a WAN."
+    remediation: "Revise regras dst-nat e substitua redirecionamentos administrativos por VPN (WireGuard)."
+    routeros_commands:
+      - "/ip firewall nat print"
+    rollback_commands: []
+    cve_refs: []
+
+  - id: MTK-012
+    category: mikrotik
+    title: DNS aberto para solicitações remotas (risco de amplificação)
+    description: allow-remote-requests=yes sem bloqueio na WAN transforma o roteador em refletor de ataques DDoS DNS.
+    severity: critical
+    condition:
+      type: bool_true
+      field: mikrotik.open_dns_amplifier
+    evidence_template: "DNS allow-remote-requests=yes ativo sem bloqueio explícito na porta 53 UDP/TCP da WAN."
+    remediation: "Bloqueie UDP/TCP porta 53 vinda da WAN no firewall filter."
+    routeros_commands:
+      - "/ip firewall filter add chain=input in-interface-list=WAN protocol=udp dst-port=53 action=drop comment=\"NetAudit: block WAN DNS UDP\""
+      - "/ip firewall filter add chain=input in-interface-list=WAN protocol=tcp dst-port=53 action=drop comment=\"NetAudit: block WAN DNS TCP\""
+    rollback_commands:
+      - "/ip firewall filter remove [find comment=\"NetAudit: block WAN DNS UDP\"]"
+    cve_refs: []
+
+  - id: MTK-013
+    category: mikrotik
+    title: UPnP ativo no roteador
+    description: UPnP permite que dispositivos da LAN abram redirecionamentos de porta automaticamente sem aprovação.
+    severity: medium
+    condition:
+      type: bool_true
+      field: mikrotik.upnp_enabled
+    evidence_template: "/ip upnp está habilitado (enabled=yes)."
+    remediation: "Desabilite o UPnP para impedir abertura automática de portas por dispositivos comprometidos."
+    routeros_commands:
+      - "/ip upnp set enabled=no"
+    rollback_commands:
+      - "/ip upnp set enabled=yes"
+    cve_refs: []
+
+  - id: MTK-014
+    category: mikrotik
+    title: MAC-Telnet, MAC-Winbox ou Neighbor Discovery expostos em interfaces não confiáveis
+    description: Protocolos de camada 2 facilitam descoberta de topologia e ataques na rede caso ativos em interfaces WAN/convidados.
+    severity: medium
+    condition:
+      type: bool_true
+      field: mikrotik.mac_discovery_untrusted
+    evidence_template: "Neighbor Discovery, MAC-Telnet ou MAC-Winbox ativo fora da interface-list LAN confiável."
+    remediation: "Restrinja MAC-Server, MAC-Winbox e Neighbor Discovery à interface-list LAN."
+    routeros_commands:
+      - "/ip neighbor discovery-settings set discover-interface-list=LAN"
+      - "/tool mac-server set allowed-interface-list=LAN"
+      - "/tool mac-server mac-winbox set allowed-interface-list=LAN"
+      - "/tool mac-server ping set enabled=no"
+    rollback_commands:
+      - "/tool mac-server ping set enabled=yes"
+    cve_refs: []
+
+  - id: MTK-015
+    category: mikrotik
+    title: SNMP habilitado com community padrão
+    description: SNMP ativo com community 'public' ou 'private' permite enumeração completa de interfaces e rotas.
+    severity: medium
+    condition:
+      type: bool_true
+      field: mikrotik.snmp_default_community
+    evidence_template: "SNMP habilitado utilizando community padrão (public/private)."
+    remediation: "Desabilite o SNMP se não utilizado ou migre para SNMPv3 autenticado com community aleatória."
+    routeros_commands:
+      - "/snmp set enabled=no"
+    rollback_commands:
+      - "/snmp set enabled=yes"
+    cve_refs: []
+
+  - id: MTK-016
+    category: mikrotik
+    title: Cliente NTP desabilitado ou relógio dessincronizado
+    description: Sem sincronismo NTP preciso, logs de segurança e validação de certificados TLS ficam comprometidos.
+    severity: low
+    condition:
+      type: bool_false
+      field: mikrotik.ntp_enabled
+    evidence_template: "Cliente NTP desabilitado em /system ntp client."
+    remediation: "Habilite o cliente NTP apontando para servidores confiáveis (ex.: pool.ntp.br)."
+    routeros_commands:
+      - "/system ntp client set enabled=yes"
+      - "/system ntp client servers add address=a.st1.ntp.br"
+    rollback_commands:
+      - "/system ntp client set enabled=no"
+    cve_refs: []
+
+  - id: MTK-017
+    category: mikrotik
+    title: Ausência de envio de logs remotos (Syslog)
+    description: Logs armazenados apenas na RAM/disco do roteador são perdidos em reinicializações ou comprometimento.
+    severity: low
+    condition:
+      type: bool_false
+      field: mikrotik.remote_logging_enabled
+    evidence_template: "Nenhuma action type=remote configurada em /system logging."
+    remediation: "Configure envio de logs críticos e de firewall para um servidor Syslog interno."
+    routeros_commands:
+      - "/system logging action set remote remote=192.168.88.10"
+      - "/system logging add topics=critical,warning,error action=remote"
+    rollback_commands:
+      - "/system logging remove [find action=remote]"
+    cve_refs: []
+
+  - id: MTK-018
+    category: mikrotik
+    title: Ausência de backup recente no equipamento
+    description: Não foi detectado arquivo .backup ou .rsc recente no armazenamento do roteador.
+    severity: medium
+    condition:
+      type: bool_false
+      field: mikrotik.has_recent_backup
+    evidence_template: "Nenhum arquivo .backup/.rsc recente encontrado em /file."
+    remediation: "Gere backup binário criptografado e exportação em texto regularmente fora do roteador."
+    routeros_commands:
+      - "/system backup save name=netaudit-baseline"
+      - "/export file=netaudit-baseline"
+    rollback_commands: []
+    cve_refs: []
+
+  - id: MTK-019
+    category: mikrotik
+    title: Bridge sem VLAN filtering habilitado
+    description: Interfaces em bridge sem vlan-filtering impedem isolamento efetivo de tráfego L2 entre VLANs.
+    severity: low
+    condition:
+      type: bool_false
+      field: mikrotik.bridge_vlan_filtering
+    evidence_template: "Bridge principal opera com vlan-filtering=no."
+    remediation: "Planeje e habilite vlan-filtering=yes nas bridges para segregar LAN, IoT e convidados."
+    routeros_commands:
+      - "/interface bridge print"
+    rollback_commands: []
+    cve_refs: []
+
+  - id: MTK-020
+    category: mikrotik
+    title: Ausência de proteção contra força bruta em SSH/Winbox
+    description: Não há regras de firewall limitando tentativas repetidas de login (address-list/drop) para SSH ou Winbox.
+    severity: medium
+    condition:
+      type: bool_false
+      field: mikrotik.has_bruteforce_protection
+    evidence_template: "Nenhuma regra de rate-limit/blacklist para portas 22/8291 encontrada no firewall."
+    remediation: "Adicione regras de bloqueio progressivo (address-list) para tentativas excessivas em SSH."
+    routeros_commands:
+      - "/ip firewall filter add chain=input protocol=tcp dst-port=22 connection-state=new src-address-list=ssh_blacklist action=drop comment=\"NetAudit: drop SSH blacklist\""
+    rollback_commands:
+      - "/ip firewall filter remove [find comment=\"NetAudit: drop SSH blacklist\"]"
+    cve_refs: []
+
+  - id: MTK-021
+    category: mikrotik
+    title: Bandwidth-test server habilitado
+    description: O servidor BTest ativo consome banda e CPU se acessado externamente ou usado em abuso de rede.
+    severity: low
+    condition:
+      type: bool_true
+      field: mikrotik.bandwidth_server_enabled
+    evidence_template: "/tool bandwidth-server está habilitado (enabled=yes)."
+    remediation: "Desabilite o servidor de bandwidth-test após concluir testes de throughput."
+    routeros_commands:
+      - "/tool bandwidth-server set enabled=no"
+    rollback_commands:
+      - "/tool bandwidth-server set enabled=yes"
+    cve_refs: []
+
+  - id: MTK-022
+    category: mikrotik
+    title: HTTP Proxy ou SOCKS Proxy habilitado
+    description: Proxies abertos podem ser abusados para pivoteamento interno ou abuso de tráfego externo.
+    severity: high
+    condition:
+      type: bool_true
+      field: mikrotik.proxy_or_socks_enabled
+    evidence_template: "Serviço /ip proxy ou /ip socks está ativo."
+    remediation: "Desabilite HTTP Proxy e SOCKS Proxy caso não sejam explicitamente necessários."
+    routeros_commands:
+      - "/ip proxy set enabled=no"
+      - "/ip socks set enabled=no"
+    rollback_commands:
+      - "/ip proxy set enabled=yes"
+    cve_refs: []
+
+  - id: MTK-023
+    category: mikrotik
+    title: Schedulers ou scripts suspeitos detectados
+    description: Scripts ou schedulers contendo /tool fetch, URLs externas ou comandos suspeitos podem indicar persistência maliciosa.
+    severity: critical
+    condition:
+      type: count_gt
+      field: mikrotik.suspicious_scripts_count
+      value: 0
+    evidence_template: "Detectado(s) {value} scheduler/script(s) com chamada externa suspeita (/tool fetch ou URL)."
+    remediation: "Inspecione imediatamente /system scheduler e /system script e remova itens não reconhecidos."
+    routeros_commands:
+      - "/system scheduler print"
+      - "/system script print"
+    rollback_commands: []
+    cve_refs:
+      - CVE-2019-3977
+
+  - id: MTK-024
+    category: mikrotik
+    title: Servidor DHCP sem limites de lease ou proteção de pool
+    description: Servidor DHCP sem lease-time adequado ou sem controle de acesso ARP/conflito facilita exaustão do pool.
+    severity: low
+    condition:
+      type: bool_true
+      field: mikrotik.dhcp_without_limits
+    evidence_template: "Servidor DHCP configurado sem limite de lease adequado ou sem detecção de conflitos."
+    remediation: "Configure lease-time apropriado e habilite conflict-detection no servidor DHCP."
+    routeros_commands:
+      - "/ip dhcp-server set 0 lease-time=12h"
+    rollback_commands: []
+    cve_refs: []

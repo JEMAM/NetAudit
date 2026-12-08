@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Executar Auditoria — NetAudit</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-bright": "#353945",
+            "on-primary-fixed": "#001f26",
+            "surface-container-low": "#171b26",
+            "on-tertiary-container": "#00397f",
+            "on-surface-variant": "#bcc9cd",
+            "inverse-surface": "#dfe2f1",
+            "on-tertiary-fixed": "#001a42",
+            "primary": "#4cd7f6",
+            "tertiary-container": "#78a5ff",
+            "tertiary-fixed-dim": "#adc6ff",
+            "on-primary-fixed-variant": "#004e5c",
+            "surface-dim": "#0f131e",
+            "on-tertiary": "#002e6a",
+            "on-error": "#690005",
+            "primary-fixed-dim": "#4cd7f6",
+            "primary-fixed": "#acedff",
+            "on-primary": "#003640",
+            "surface-variant": "#303540",
+            "secondary": "#4edea3",
+            "secondary-fixed": "#6ffbbe",
+            "secondary-fixed-dim": "#4edea3",
+            "on-secondary-fixed-variant": "#005236",
+            "error": "#ffb4ab",
+            "primary-container": "#06b6d4",
+            "on-surface": "#dfe2f1",
+            "outline": "#869397",
+            "error-container": "#93000a",
+            "surface-tint": "#4cd7f6",
+            "tertiary-fixed": "#d8e2ff",
+            "surface-container-lowest": "#0a0e18",
+            "on-secondary-container": "#00311f",
+            "surface": "#0f131e",
+            "background": "#0f131e",
+            "outline-variant": "#3d494c",
+            "on-primary-container": "#00424f",
+            "tertiary": "#adc6ff",
+            "secondary-container": "#00a572",
+            "on-secondary": "#003824",
+            "surface-container": "#1b1f2a",
+            "on-background": "#dfe2f1",
+            "on-tertiary-fixed-variant": "#004395",
+            "on-secondary-fixed": "#002113",
+            "surface-container-high": "#252a35",
+            "surface-container-highest": "#303540",
+            "on-error-container": "#ffdad6",
+            "inverse-primary": "#00687a",
+            "inverse-on-surface": "#2c303c"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "margin": "1.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "title-md": ["Inter"],
+            "title-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-sm": ["Space Grotesk"],
+            "body-sm": ["Inter"],
+            "label-md": ["JetBrains Mono"],
+            "label-sm": ["JetBrains Mono"],
+            "headline-md": ["Space Grotesk"],
+            "body-lg": ["Inter"],
+            "label-lg": ["JetBrains Mono"],
+            "headline-lg": ["Space Grotesk"]
+          },
+          "fontSize": {
+            "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .cyber-grid-bg {
+      background-image: linear-gradient(to right, rgba(76, 215, 246, 0.04) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(76, 215, 246, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .glow-cyan {
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.22);
+    }
+    .glow-cyan-strong {
+      box-shadow: 0 0 22px rgba(76, 215, 246, 0.35);
+    }
+    .glow-emerald {
+      box-shadow: 0 0 12px rgba(78, 222, 163, 0.18);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0e18;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #252a35;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4cd7f6;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased selection:bg-primary/30 selection:text-primary overflow-hidden">
+<div class="flex h-screen w-screen overflow-hidden cyber-grid-bg">
+<aside class="flex flex-col justify-between h-screen w-64 p-space-md bg-surface-container-low/80 dark:bg-surface-container-low/80 backdrop-blur-md border-r border-primary/20 dark:border-primary/20 shrink-0 z-20">
+<div>
+<div class="flex items-center gap-space-sm px-space-sm py-space-sm mb-space-lg">
+<div class="w-9 h-9 rounded-lg bg-primary/15 border border-primary/40 flex items-center justify-center glow-cyan shrink-0">
+<span class="material-symbols-outlined text-primary text-title-lg" style="font-variation-settings: 'FILL' 1;">shield</span>
+</div>
+<div class="min-w-0">
+<div class="font-headline-md text-headline-md text-primary dark:text-primary tracking-tight leading-none">NetAudit</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant mt-1">SECOPS · NOC v2.4</div>
+</div>
+</div>
+<nav class="flex flex-col gap-space-xs">
+<a class="flex items-center gap-space-sm py-2.5 rounded-lg font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant pl-3 hover:text-primary dark:hover:text-primary hover:bg-surface-container-high/50 dark:hover:bg-surface-container-high/50 transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-title-md" data-icon="dashboard">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-space-sm py-2.5 rounded-r-lg font-body-md text-body-md text-primary dark:text-primary font-bold border-l-2 border-primary dark:border-primary pl-3 bg-primary/10 hover:text-primary dark:hover:text-primary hover:bg-surface-container-high/50 dark:hover:bg-surface-container-high/50 transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-title-md" data-icon="play_circle" style="font-variation-settings: 'FILL' 1;">play_circle</span>
+<span>Executar Auditoria</span>
+</a>
+<a class="flex items-center gap-space-sm py-2.5 rounded-lg font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant pl-3 hover:text-primary dark:hover:text-primary hover:bg-surface-container-high/50 dark:hover:bg-surface-container-high/50 transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-title-md" data-icon="settings">settings</span>
+<span>Configuração</span>
+</a>
+<a class="flex items-center gap-space-sm py-2.5 rounded-lg font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant pl-3 hover:text-primary dark:hover:text-primary hover:bg-surface-container-high/50 dark:hover:bg-surface-container-high/50 transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-title-md" data-icon="history">history</span>
+<span>Histórico &amp; Comparação</span>
+</a>
+<a class="flex items-center gap-space-sm py-2.5 rounded-lg font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant pl-3 hover:text-primary dark:hover:text-primary hover:bg-surface-container-high/50 dark:hover:bg-surface-container-high/50 transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-title-md" data-icon="description">description</span>
+<span>Exportar Relatórios</span>
+</a>
+</nav>
+</div>
+<div class="rounded-xl bg-surface-container-lowest/90 border border-primary/20 p-space-md backdrop-blur-md">
+<div class="font-label-sm text-label-sm text-outline mb-space-sm">STATUS DO MOTOR LOCAL</div>
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface">Motor Rust OK</span>
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant truncate pr-2">Ollama qwen2.5-coder:7b</span>
+<span class="w-2 h-2 rounded-full bg-secondary shrink-0"></span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-primary">Somente Leitura</span>
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+</div>
+</div>
+</div>
+</aside>
+<div class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+<header class="flex justify-between items-center w-full px-space-lg py-space-md bg-surface-container-low/80 dark:bg-surface-container-low/80 backdrop-blur-md border-b border-primary/20 dark:border-primary/20 shrink-0 z-10">
+<div class="flex items-center gap-space-md">
+<h1 class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">Executar Auditoria — NetAudit</h1>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary/15 border border-secondary/40 font-label-sm text-label-sm text-secondary">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-ping"></span>
+            Sessão SSE Ativa
+          </span>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="p-2 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high/50 transition-colors duration-150 relative" title="Notificações" type="button">
+<span class="material-symbols-outlined text-title-md" data-icon="notifications">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error"></span>
+</button>
+<button class="p-2 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high/50 transition-colors duration-150" title="Console" type="button">
+<span class="material-symbols-outlined text-title-md" data-icon="terminal">terminal</span>
+</button>
+<button class="px-3.5 py-2 rounded-lg border border-primary/40 text-primary font-label-md text-label-md hover:bg-primary/10 transition-all duration-150 active:scale-95" type="button">
+            Exportar PDF
+          </button>
+<button class="px-3.5 py-2 rounded-lg bg-primary-container text-on-primary-fixed font-label-md text-label-md font-semibold hover:bg-primary glow-cyan transition-all duration-150 active:scale-95" type="button">
+            Nova Auditoria
+          </button>
+</div>
+</header>
+<main class="flex-1 overflow-y-auto p-space-lg space-y-space-lg">
+<section class="rounded-xl bg-surface-container-low/80 backdrop-blur-md border border-primary/25 p-space-md glow-cyan">
+<div class="grid grid-cols-12 gap-space-md items-end">
+<div class="col-span-12 lg:col-span-4">
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5">Perfil de Auditoria</label>
+<div class="relative">
+<select class="w-full rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-md text-body-md px-3 py-2.5 focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+<option selected="">Completa (LAN + Wi-Fi + MikroTik + Perf)</option>
+<option>Rápida (LAN + MikroTik Firewall)</option>
+<option>Somente Wireless &amp; Espectro</option>
+</select>
+</div>
+</div>
+<div class="col-span-12 lg:col-span-3">
+<label class="block font-label-sm text-label-sm text-on-surface-variant mb-1.5">Modo de Coleta</label>
+<div class="relative">
+<select class="w-full rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-md text-body-md px-3 py-2.5 focus:border-primary focus:ring-1 focus:ring-primary outline-none">
+<option selected="">Modo Demo - MikroTik Vulnerável</option>
+<option>Produção - SSH Read-Only (192.168.88.1)</option>
+<option>Offline - Importar .rsc</option>
+</select>
+</div>
+</div>
+<div class="col-span-12 lg:col-span-3 flex items-center justify-between bg-surface-container-lowest/70 border border-outline-variant/60 rounded-lg px-3 py-2.5">
+<span class="font-body-md text-body-md text-on-surface">Interpretação IA (Ollama local)</span>
+<button aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border border-primary/40 bg-primary-container transition-colors duration-200 focus:outline-none" id="ai-toggle" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 translate-x-5 transform rounded-full bg-on-primary-fixed shadow transition duration-200 mt-0.5" id="ai-toggle-knob"></span>
+</button>
+</div>
+<div class="col-span-12 lg:col-span-2">
+<button class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-on-primary-fixed font-label-lg text-label-lg font-semibold glow-cyan-strong hover:bg-primary-fixed transition-all duration-150 active:scale-95" id="start-audit-btn" type="button">
+<span class="material-symbols-outlined text-title-md" data-icon="radar">radar</span>
+<span>Iniciar Auditoria</span>
+</button>
+</div>
+</div>
+</section>
+<section class="rounded-xl bg-surface-container-low/80 backdrop-blur-md border border-primary/25 p-space-lg">
+<div class="flex flex-wrap items-center justify-between gap-space-md mb-space-md">
+<div>
+<div class="flex items-center gap-space-sm">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Pipeline de Agentes Agno (SSE)</h2>
+<span class="font-label-md text-label-md text-primary">88%</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Execução paralela e sequencial via Motor Rust + Agno Orchestrator</p>
+</div>
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-error-container/30 border border-error/40">
+<span class="w-2 h-2 rounded-full bg-error animate-pulse"></span>
+<span class="font-label-md text-label-md text-error">Score Preliminar: 18/100 · Risco Alto</span>
+</div>
+</div>
+<div class="w-full h-2.5 rounded-full bg-surface-container-lowest border border-outline-variant/50 overflow-hidden mb-space-lg">
+<div class="h-full bg-gradient-to-r from-primary-container to-primary rounded-full glow-cyan transition-all duration-500" style="width: 88%;"></div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<div class="rounded-lg bg-surface-container-lowest/80 border border-secondary/35 p-space-md glow-emerald">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm text-secondary">01 · CONCLUÍDO</span>
+<span class="material-symbols-outlined text-secondary text-title-md" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="font-title-md text-title-md text-on-surface">Orquestrador</div>
+<div class="mt-2 inline-block px-2 py-0.5 rounded bg-secondary/15 border border-secondary/30 font-label-sm text-label-sm text-secondary">12ms</div>
+</div>
+<div class="rounded-lg bg-surface-container-lowest/80 border border-secondary/35 p-space-md glow-emerald">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm text-secondary">02 · CONCLUÍDO</span>
+<span class="material-symbols-outlined text-secondary text-title-md" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="font-title-md text-title-md text-on-surface">Agente LAN</div>
+<div class="mt-2 inline-block px-2 py-0.5 rounded bg-secondary/15 border border-secondary/30 font-label-sm text-label-sm text-secondary">142ms</div>
+</div>
+<div class="rounded-lg bg-surface-container-lowest/80 border border-secondary/35 p-space-md glow-emerald">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm text-secondary">03 · CONCLUÍDO</span>
+<span class="material-symbols-outlined text-secondary text-title-md" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="font-title-md text-title-md text-on-surface">Agente Wi-Fi</div>
+<div class="mt-2 inline-block px-2 py-0.5 rounded bg-secondary/15 border border-secondary/30 font-label-sm text-label-sm text-secondary">218ms</div>
+</div>
+<div class="rounded-lg bg-surface-container-lowest/80 border border-secondary/35 p-space-md glow-emerald">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm text-secondary">04 · CONCLUÍDO</span>
+<span class="material-symbols-outlined text-secondary text-title-md" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="font-title-md text-title-md text-on-surface">Agente MikroTik</div>
+<div class="mt-2 inline-block px-2 py-0.5 rounded bg-secondary/15 border border-secondary/30 font-label-sm text-label-sm text-secondary">385ms</div>
+</div>
+<div class="rounded-lg bg-surface-container-lowest/80 border border-secondary/35 p-space-md glow-emerald">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm text-secondary">05 · CONCLUÍDO</span>
+<span class="material-symbols-outlined text-secondary text-title-md" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="font-title-md text-title-md text-on-surface">Agente Performance</div>
+<div class="mt-2 inline-block px-2 py-0.5 rounded bg-secondary/15 border border-secondary/30 font-label-sm text-label-sm text-secondary">410ms</div>
+</div>
+<div class="rounded-lg bg-surface-container-lowest/80 border border-secondary/35 p-space-md glow-emerald">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm text-secondary">06 · CONCLUÍDO</span>
+<span class="material-symbols-outlined text-secondary text-title-md" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="font-title-md text-title-md text-on-surface">Agente CVEs/Regras</div>
+<div class="mt-2 inline-block px-2 py-0.5 rounded bg-secondary/15 border border-secondary/30 font-label-sm text-label-sm text-secondary">95ms</div>
+</div>
+<div class="rounded-lg bg-surface-container-lowest/90 border border-primary/60 p-space-md glow-cyan">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm text-primary">07 · EM EXECUÇÃO</span>
+<span class="material-symbols-outlined text-primary text-title-md animate-spin" data-icon="progress_activity">progress_activity</span>
+</div>
+<div class="font-title-md text-title-md text-on-surface">Agente Remediação</div>
+<div class="mt-2 inline-block px-2 py-0.5 rounded bg-primary/15 border border-primary/40 font-label-sm text-label-sm text-primary">executando...</div>
+</div>
+<div class="rounded-lg bg-surface-container-lowest/40 border border-outline-variant/40 p-space-md opacity-60">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm text-outline">08 · PENDENTE</span>
+<span class="material-symbols-outlined text-outline text-title-md" data-icon="hourglass_empty">hourglass_empty</span>
+</div>
+<div class="font-title-md text-title-md text-on-surface-variant">Agente Relatório</div>
+<div class="mt-2 inline-block px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant/40 font-label-sm text-label-sm text-outline">aguardando</div>
+</div>
+</div>
+</section>
+<section class="grid grid-cols-12 gap-space-lg">
+<div class="col-span-12 lg:col-span-5 rounded-xl bg-surface-container-low/80 backdrop-blur-md border border-primary/25 p-space-lg flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-space-md">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Latência de Tool Calls (Motor Rust)</h3>
+<span class="font-label-sm text-label-sm text-primary">ms</span>
+</div>
+<div class="space-y-4 mt-space-md">
+<div>
+<div class="flex justify-between font-label-md text-label-md mb-1">
+<span class="text-on-surface">lan-scan</span>
+<span class="text-secondary">142ms</span>
+</div>
+<div class="w-full h-3 rounded bg-surface-container-lowest overflow-hidden">
+<div class="h-full bg-secondary rounded" style="width: 34%;"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-label-md text-label-md mb-1">
+<span class="text-on-surface">wifi-scan</span>
+<span class="text-primary">218ms</span>
+</div>
+<div class="w-full h-3 rounded bg-surface-container-lowest overflow-hidden">
+<div class="h-full bg-primary rounded" style="width: 53%;"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-label-md text-label-md mb-1">
+<span class="text-on-surface">mikrotik-collect</span>
+<span class="text-tertiary">385ms</span>
+</div>
+<div class="w-full h-3 rounded bg-surface-container-lowest overflow-hidden">
+<div class="h-full bg-tertiary-container rounded" style="width: 92%;"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-label-md text-label-md mb-1">
+<span class="text-on-surface">perf-test</span>
+<span class="text-error">410ms</span>
+</div>
+<div class="w-full h-3 rounded bg-surface-container-lowest overflow-hidden">
+<div class="h-full bg-error rounded" style="width: 98%;"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-label-md text-label-md mb-1">
+<span class="text-on-surface">evaluate-rules</span>
+<span class="text-secondary">95ms</span>
+</div>
+<div class="w-full h-3 rounded bg-surface-container-lowest overflow-hidden">
+<div class="h-full bg-secondary rounded" style="width: 23%;"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-space-lg pt-space-sm border-t border-outline-variant/40 flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>0ms</span>
+<span>150ms</span>
+<span>300ms</span>
+<span>450ms</span>
+</div>
+</div>
+<div class="col-span-12 lg:col-span-7 rounded-xl bg-surface-container-lowest border border-primary/25 p-space-lg flex flex-col">
+<div class="flex items-center justify-between mb-space-md pb-space-sm border-b border-outline-variant/40">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-title-md" data-icon="terminal">terminal</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Console SOC ao Vivo (SSE Stream)</h3>
+</div>
+<span class="font-label-sm text-label-sm text-secondary">115200 baud · UTF-8</span>
+</div>
+<div class="font-label-md text-label-md space-y-2 overflow-y-auto max-h-64 pr-2 leading-relaxed" id="soc-console">
+<div><span class="text-outline">14:32:01.012</span> <span class="text-primary font-semibold">[ORQUESTRADOR]</span> <span class="text-on-surface">Sessão SSE inicializada · Perfil: Completa (Modo Demo - MikroTik Vulnerável)</span></div>
+<div><span class="text-outline">14:32:01.154</span> <span class="text-secondary font-semibold">[LAN]</span> <span class="text-on-surface">Descobertos 18 hosts ativos na sub-rede 192.168.88.0/24 · Gateway: 192.168.88.1</span></div>
+<div><span class="text-outline">14:32:01.372</span> <span class="text-tertiary font-semibold">[MIKROTIK]</span> <span class="text-on-surface">RouterOS v6.47.9 detectado · Winbox (8291/tcp) e Telnet (23/tcp) expostos na WAN</span></div>
+<div><span class="text-outline">14:32:01.467</span> <span class="text-error font-semibold">[CVE]</span> <span class="text-error">CRÍTICO: CVE-2023-32154 &amp; regra de firewall input accept-all detectadas</span></div>
+<div><span class="text-outline">14:32:01.880</span> <span class="text-primary font-semibold">[REMEDIAÇÃO]</span> <span class="text-on-surface">Consultando Ollama qwen2.5-coder:7b para gerar script RouterOS seguro...</span></div>
+</div>
+</div>
+</section>
+</main>
+</div>
+</div>
+<script>
+    const aiToggle = document.getElementById('ai-toggle');
+    const aiKnob = document.getElementById('ai-toggle-knob');
+    if (aiToggle && aiKnob) {
+      aiToggle.addEventListener('click', () => {
+        const isChecked = aiToggle.getAttribute('aria-checked') === 'true';
+        aiToggle.setAttribute('aria-checked', String(!isChecked));
+        if (!isChecked) {
+          aiToggle.classList.remove('bg-surface-container-high', 'border-outline-variant');
+          aiToggle.classList.add('bg-primary-container', 'border-primary/40');
+          aiKnob.classList.add('translate-x-5');
+          aiKnob.classList.remove('translate-x-0.5');
+        } else {
+          aiToggle.classList.add('bg-surface-container-high', 'border-outline-variant');
+          aiToggle.classList.remove('bg-primary-container', 'border-primary/40');
+          aiKnob.classList.remove('translate-x-5');
+          aiKnob.classList.add('translate-x-0.5');
+        }
+      });
+    }
+  </script>
+</body></html>
