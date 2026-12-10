@@ -35,7 +35,17 @@ NetAudit/
 
 ---
 
-## 2. Pré-requisitos e Instalação Local
+## 2. Instalação Rápida no Windows 11 (Direto do GitHub)
+
+Para instalar diretamente a partir do código-fonte usando apenas runtimes oficiais assinados (sem bloqueio do *Smart App Control* por `.exe` não assinado):
+
+1. Baixe o repositório (`Code → Download ZIP` em https://github.com/JEMAM/NetAudit e extraia, ou `git clone https://github.com/JEMAM/NetAudit.git`).
+2. Execute **`Instalar-Local.bat`** (instala Python 3.12, Node.js e Rust via `winget` se necessário, compila o `netaudit-core.exe` localmente e cria um atalho **NetAudit** na Área de Trabalho).
+3. Nas próximas vezes, basta abrir **`Rodar-Local.bat`** (ou o atalho na Área de Trabalho).
+
+---
+
+## 3. Pré-requisitos e Instalação Manual
 
 ### Modelos Ollama (100% locais — nenhum dado sai da máquina)
 ```bash
