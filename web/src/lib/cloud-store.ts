@@ -456,16 +456,41 @@ function buildMockFindings(
   return { findings, cves, snapshot };
 }
 
-export function cloudStartAudit(profile: string, mockProfile: string): AuditDetail {
+export function parseAuditId(auditId: string): { profile: string; mockProfile: string } {
+  const parts = auditId.split("-");
+  if (parts.length >= 4 && parts[0] === "cld") {
+    return { profile: parts[1], mockProfile: parts[2] };
+  }
+  return { profile: "full", mockProfile: "default" };
+}
+
+export function cloudEnsureAudit(auditId: string): AuditDetail {
+  const existing = getStore().audits.get(auditId);
+  if (existing) return existing;
+  const { profile, mockProfile } = parseAuditId(auditId);
+  return cloudStartAudit(profile, mockProfile, auditId);
+}
+
+export function cloudStartAudit(
+  profile: string,
+  mockProfile: string,
+  fixedAuditId?: string
+): AuditDetail {
   const s = getStore();
-  const auditId = Math.random().toString(16).slice(2, 14);
+  const safeProfile = ["full", "mikrotik", "lan_wifi", "performance"].includes(profile)
+    ? profile
+    : "full";
+  const safeMock = mockProfile === "hardened" ? "hardened" : "default";
+  const auditId =
+    fixedAuditId ||
+    `cld-${safeProfile}-${safeMock}-${Math.random().toString(16).slice(2, 8)}`;
+  const startId = safeMock === "hardened" ? 2000 : 1000;
   const { findings, cves, snapshot } = buildMockFindings(
     auditId,
-    profile,
-    mockProfile,
-    s.nextFindingId
+    safeProfile,
+    safeMock,
+    startId
   );
-  s.nextFindingId += findings.length;
 
   const sevCounts: Record<string, number> = {
     critical: 0,
@@ -533,11 +558,24 @@ export function cloudListAudits(): AuditSummaryItem[] {
 }
 
 export function cloudGetAudit(id: string): AuditDetail | null {
+  if (id.startsWith("cld-")) {
+    return cloudEnsureAudit(id);
+  }
   return getStore().audits.get(id) || null;
 }
 
-export function cloudGetFinding(id: number): FindingItem | null {
-  return getStore().findingsById.get(id) || null;
+export function cloudGetFinding(id: number, fallbackAuditId?: string): FindingItem | null {
+  const found = getStore().findingsById.get(id);
+  if (found) return found;
+  if (fallbackAuditId && fallbackAuditId.startsWith("cld-")) {
+    cloudEnsureAudit(fallbackAuditId);
+    return getStore().findingsById.get(id) || null;
+  }
+  if (id >= 1000 && id < 2000) {
+    cloudEnsureAudit("cld-full-default-000000");
+    return getStore().findingsById.get(id) || null;
+  }
+  return null;
 }
 
 export function cloudGenerateRemediation(
@@ -545,7 +583,11 @@ export function cloudGenerateRemediation(
   findingId: number
 ): RemediationPlan | null {
   const s = getStore();
-  const f = s.findingsById.get(findingId);
+  let f = s.findingsById.get(findingId);
+  if (!f && auditId.startsWith("cld-")) {
+    cloudEnsureAudit(auditId);
+    f = s.findingsById.get(findingId);
+  }
   if (!f || f.audit_id !== auditId) return null;
 
   const details = f.routeros_commands.map((cmd) => {
@@ -563,7 +605,7 @@ export function cloudGenerateRemediation(
   const allOk = details.every((d) => d.allowed);
 
   const plan: RemediationPlan = {
-    id: Math.random().toString(16).slice(2, 14),
+    id: `rem_${auditId}_${findingId}`,
     audit_id: auditId,
     finding_id: findingId,
     rule_id: f.rule_id,
@@ -589,7 +631,13 @@ export function cloudApplyRemediation(
 ): { remediation: RemediationPlan; execution_report: any } | null {
   if (phrase.trim().toUpperCase() !== "CONFIRMO APLICAR") return null;
   const s = getStore();
-  const plan = s.remediations.get(remId);
+  let plan = s.remediations.get(remId);
+  if (!plan && remId.startsWith("rem_")) {
+    const parts = remId.split("_");
+    if (parts.length === 3) {
+      plan = cloudGenerateRemediation(parts[1], Number(parts[2])) || undefined;
+    }
+  }
   if (!plan || !plan.allowlist_verified || plan.commands.length === 0) return null;
 
   plan.status = "applied";
@@ -609,7 +657,13 @@ export function cloudRollbackRemediation(
   remId: string
 ): { remediation: RemediationPlan; rollback_report: any } | null {
   const s = getStore();
-  const plan = s.remediations.get(remId);
+  let plan = s.remediations.get(remId);
+  if (!plan && remId.startsWith("rem_")) {
+    const parts = remId.split("_");
+    if (parts.length === 3) {
+      plan = cloudGenerateRemediation(parts[1], Number(parts[2])) || undefined;
+    }
+  }
   if (!plan) return null;
   plan.status = "rolled_back";
   const f = s.findingsById.get(plan.finding_id);
@@ -621,11 +675,21 @@ export function cloudRollbackRemediation(
 }
 
 export function cloudCompareAudits(aId: string, bId: string): AuditComparison | null {
-  const s = getStore();
-  const a = s.audits.get(aId);
-  const b = s.audits.get(bId);
+  const a = cloudGetAudit(aId);
+  const b = cloudGetAudit(bId);
   if (!a || !b) return null;
-  const summaries = new Map(cloudListAudits().map((x) => [x.id, x]));
+  const toSummary = (d: AuditDetail): AuditSummaryItem => ({
+    id: d.id,
+    created_at: d.created_at,
+    profile: d.profile,
+    mock_mode: d.mock_mode,
+    mock_profile: d.mock_profile,
+    status: d.status,
+    score: d.score,
+    total_findings: d.findings.length,
+    severity_counts: d.severity_counts,
+    category_counts: d.category_counts,
+  });
   const mapA = new Map(a.findings.map((f) => [f.rule_id, f]));
   const mapB = new Map(b.findings.map((f) => [f.rule_id, f]));
 
@@ -634,8 +698,8 @@ export function cloudCompareAudits(aId: string, bId: string): AuditComparison | 
   const persistent = b.findings.filter((f) => mapA.has(f.rule_id));
 
   return {
-    audit_a: summaries.get(aId)!,
-    audit_b: summaries.get(bId)!,
+    audit_a: toSummary(a),
+    audit_b: toSummary(b),
     score_delta: b.score - a.score,
     resolved_findings: resolved,
     new_findings: newF,
