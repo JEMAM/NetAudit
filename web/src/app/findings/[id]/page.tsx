@@ -14,7 +14,8 @@ import {
   Cpu,
 } from "lucide-react";
 import { Bar, BarChart, Cell, ResponsiveContainer, XAxis, YAxis } from "recharts";
-import { api, FindingItem, RemediationPlan, SEVERITY_META } from "@/lib/api";
+import { api, FindingItem, getApiBase, RemediationPlan, SEVERITY_META } from "@/lib/api";
+import { chatBrowserOllama, probeBrowserOllama } from "@/lib/ollama-browser";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -62,6 +63,19 @@ export default function FindingDetailPage() {
     setError("");
     try {
       const p = await api.generateRemediation(finding.audit_id, finding.id, true);
+      if (!getApiBase()) {
+        const bo = await probeBrowserOllama();
+        if (bo.ok && bo.activeModel) {
+          const aiNote = await chatBrowserOllama(
+            bo.activeModel,
+            "Explique em pt-BR em 2 frases objetivas por que a correção RouterOS abaixo é importante.",
+            `Regra ${finding.rule_id} (${finding.title}): ${finding.remediation}`
+          );
+          if (aiNote) {
+            p.explanation = `${aiNote} (Analisado localmente por ${bo.activeModel})`;
+          }
+        }
+      }
       setPlan(p);
     } catch (e: any) {
       setError(e.message || "Falha ao gerar script.");

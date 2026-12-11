@@ -24,6 +24,7 @@ import {
   YAxis,
 } from "recharts";
 import { api, getApiBase } from "@/lib/api";
+import { chatBrowserOllama, probeBrowserOllama } from "@/lib/ollama-browser";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -127,7 +128,34 @@ export default function AuditRunPage() {
             es.close();
             api
               .getAudit(res.audit_id)
-              .then((d) => setToolCalls(d.tool_calls || []))
+              .then(async (d) => {
+                setToolCalls(d.tool_calls || []);
+                if (!getApiBase() && useLlm) {
+                  const bo = await probeBrowserOllama();
+                  if (bo.ok && bo.activeModel) {
+                    const top = d.findings
+                      .slice(0, 5)
+                      .map((f) => `${f.rule_id} (${f.severity}): ${f.title}`)
+                      .join("; ");
+                    const aiText = await chatBrowserOllama(
+                      bo.activeModel,
+                      "Você é um auditor de segurança MikroTik/LAN. Responda em pt-BR em no máximo 2 frases curtas.",
+                      `Score: ${d.score}/100. Principais achados: ${top || "Nenhum"}. Resuma a prioridade.`
+                    );
+                    if (aiText) {
+                      setLogs((prev) => [
+                        ...prev,
+                        {
+                          agent: `ollama_local (${bo.activeModel})`,
+                          message: aiText,
+                          status: "completed",
+                          ts: new Date().toLocaleTimeString("pt-BR"),
+                        },
+                      ]);
+                    }
+                  }
+                }
+              })
               .catch(() => {});
           } else if (data.agent === "orchestrator" && data.status === "error") {
             setError(data.message || "Falha durante a auditoria.");

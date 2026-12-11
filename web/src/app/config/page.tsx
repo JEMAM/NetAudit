@@ -1,8 +1,16 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { CheckCircle2, RefreshCw, Save, Server, Shield } from "lucide-react";
+import { CheckCircle2, Copy, RefreshCw, Save, Server, Shield } from "lucide-react";
 import { api, AuditConfig, getApiBase, HealthStatus, setCustomApiBase } from "@/lib/api";
+import {
+  BrowserOllamaStatus,
+  getBrowserOllamaModel,
+  getBrowserOllamaUrl,
+  probeBrowserOllama,
+  setBrowserOllamaModel,
+  setBrowserOllamaUrl,
+} from "@/lib/ollama-browser";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -21,6 +29,10 @@ export default function ConfigPage() {
   const [loading, setLoading] = useState(true);
   const [apiError, setApiError] = useState("");
   const [backendUrl, setBackendUrl] = useState("");
+  const [browserOllama, setBrowserOllama] = useState<BrowserOllamaStatus | null>(null);
+  const [browserOllamaUrl, setBrowserOllamaUrlState] = useState("http://127.0.0.1:11434");
+  const [selectedBrowserModel, setSelectedBrowserModel] = useState("");
+  const [copiedCors, setCopiedCors] = useState(false);
   const [saving, setSaving] = useState(false);
   const [refreshingModels, setRefreshingModels] = useState(false);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
@@ -30,6 +42,14 @@ export default function ConfigPage() {
     try {
       const h = await api.health(host);
       setHealth(h);
+      if (h.core_binary_path?.startsWith("vercel://")) {
+        const bo = await probeBrowserOllama(browserOllamaUrl);
+        setBrowserOllama(bo);
+        if (bo.ok && bo.activeModel) {
+          setSelectedBrowserModel(bo.activeModel);
+          setBrowserOllamaModel(bo.activeModel);
+        }
+      }
       const llms = h.llm_models && h.llm_models.length > 0 ? h.llm_models : h.ollama_models;
       setCfg((prev) => {
         if (!prev) return prev;
@@ -53,6 +73,8 @@ export default function ConfigPage() {
 
   useEffect(() => {
     setBackendUrl(getApiBase());
+    setBrowserOllamaUrlState(getBrowserOllamaUrl());
+    setSelectedBrowserModel(getBrowserOllamaModel());
     api
       .getConfig()
       .then((c) => {
@@ -188,6 +210,100 @@ export default function ConfigPage() {
                 Aplicar Endpoint
               </Button>
             </div>
+
+            {health.core_binary_path?.startsWith("vercel://") && (
+              <div className="rounded-xl border border-cyan-500/25 bg-background/50 p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="font-semibold text-sm">
+                      Conexão Direta com Ollama Local (Navegador → PC do Cliente)
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Permite usar seus modelos locais direto pela URL da Vercel sem instalar Python/Rust.
+                    </p>
+                  </div>
+                  <Badge
+                    className={
+                      browserOllama?.ok
+                        ? "bg-emerald-500/15 text-emerald-500 border-emerald-500/30"
+                        : "bg-amber-500/15 text-amber-500 border-amber-500/30"
+                    }
+                  >
+                    {browserOllama?.ok
+                      ? `Conectado (${browserOllama.llmModels.length} LLM)`
+                      : "Não detectado / CORS bloqueado"}
+                  </Badge>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium">URL do Ollama Local</label>
+                    <Input
+                      value={browserOllamaUrl}
+                      onChange={(e) => {
+                        setBrowserOllamaUrlState(e.target.value);
+                        setBrowserOllamaUrl(e.target.value);
+                      }}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-medium">Modelo Local Selecionado</label>
+                    {browserOllama?.ok && browserOllama.llmModels.length > 0 ? (
+                      <select
+                        value={selectedBrowserModel || browserOllama.activeModel}
+                        onChange={(e) => {
+                          setSelectedBrowserModel(e.target.value);
+                          setBrowserOllamaModel(e.target.value);
+                        }}
+                        className="h-9 w-full rounded-md border bg-background px-2.5 text-sm font-mono"
+                      >
+                        {browserOllama.llmModels.map((m) => (
+                          <option key={m} value={m}>
+                            {m}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <Input
+                        value={selectedBrowserModel}
+                        onChange={(e) => {
+                          setSelectedBrowserModel(e.target.value);
+                          setBrowserOllamaModel(e.target.value);
+                        }}
+                        placeholder="ex: qwen2.5-coder:7b"
+                      />
+                    )}
+                  </div>
+                </div>
+
+                {!browserOllama?.ok && (
+                  <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 space-y-2 text-xs">
+                    <div className="font-medium text-amber-500">
+                      Se o Ollama já estiver rodando no seu PC, libere o CORS uma única vez no PowerShell e reinicie o Ollama:
+                    </div>
+                    <div className="flex items-center justify-between gap-2 rounded bg-[#0a0e18] px-3 py-2 font-mono text-[11px] text-slate-200">
+                      <span className="truncate">
+                        setx OLLAMA_ORIGINS &quot;https://net-audit-btpb.vercel.app,http://localhost:3000&quot;
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(
+                            'setx OLLAMA_ORIGINS "https://net-audit-btpb.vercel.app,http://localhost:3000"'
+                          );
+                          setCopiedCors(true);
+                          setTimeout(() => setCopiedCors(false), 1800);
+                        }}
+                        className="inline-flex items-center gap-1 text-cyan-400 shrink-0"
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                        {copiedCors ? "Copiado!" : "Copiar"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </CardContent>
         </Card>
       )}

@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { api, HealthStatus } from "@/lib/api";
+import { BrowserOllamaStatus, probeBrowserOllama } from "@/lib/ollama-browser";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/primitives";
 import { ConsentGateModal } from "@/components/ConsentGateModal";
@@ -40,10 +41,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [health, setHealth] = useState<HealthStatus | null>(null);
+  const [browserOllama, setBrowserOllama] = useState<BrowserOllamaStatus | null>(null);
 
   useEffect(() => {
     setMounted(true);
-    api.health().then(setHealth).catch(() => {});
+    api
+      .health()
+      .then((h) => {
+        setHealth(h);
+        if (h.core_binary_path?.startsWith("vercel://")) {
+          probeBrowserOllama().then(setBrowserOllama).catch(() => {});
+        }
+      })
+      .catch(() => {});
   }, []);
 
   return (
@@ -175,19 +185,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <span
                 className={cn(
                   "h-2 w-2 rounded-full",
-                  health?.ollama_ok ? "bg-emerald-500" : "bg-amber-500"
+                  (browserOllama?.ok || health?.ollama_ok) ? "bg-emerald-500" : "bg-amber-500"
                 )}
               />
               Ollama IA
             </span>
             <Badge
               className={
-                health?.ollama_ok
+                (browserOllama?.ok || health?.ollama_ok)
                   ? "bg-emerald-500/15 text-emerald-500 border-emerald-500/30 font-mono text-[10px]"
                   : "bg-amber-500/15 text-amber-500 border-amber-500/30 font-mono text-[10px]"
               }
             >
-              {health?.ollama_ok
+              {browserOllama?.ok && browserOllama.activeModel
+                ? browserOllama.activeModel.split(":")[0]
+                : health?.ollama_ok
                 ? (health.active_model || health.configured_model).split(":")[0]
                 : "Fallback"}
             </Badge>
