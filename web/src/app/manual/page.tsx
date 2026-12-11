@@ -163,6 +163,14 @@ export default function ManualPage() {
                 title="Baixar modelos locais no Ollama"
                 code={`ollama pull qwen2.5-coder:7b\nollama pull nomic-embed-text`}
               />
+
+              <CodeSnippet
+                title="Liberar CORS para usar o Ollama Local com a versão na nuvem (Vercel)"
+                code={`setx OLLAMA_ORIGINS "https://net-audit-btpb.vercel.app,http://localhost:3000"`}
+              />
+              <p className="text-xs text-muted-foreground">
+                Após rodar o comando acima no PowerShell, reinicie o Ollama e, no navegador (Chrome/Edge), clique em <strong>Permitir</strong> caso apareça a solicitação de <em>Acesso à rede local (loopback)</em> para <span className="font-mono">net-audit-btpb.vercel.app</span>.
+              </p>
             </CardContent>
           </Card>
 

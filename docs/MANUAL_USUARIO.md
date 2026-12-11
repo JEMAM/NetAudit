@@ -30,6 +30,14 @@ ollama pull qwen2.5-coder:7b
 ollama pull nomic-embed-text
 ```
 
+### 2.2.1 Usar o NetAudit na Nuvem (Vercel) com o Ollama Local
+Se você acessar o NetAudit hospedado na nuvem (`https://net-audit-btpb.vercel.app`) e quiser que ele utilize as LLMs instaladas localmente no seu PC (`http://127.0.0.1:11434`), faça estes dois passos uma única vez:
+1. Libere o CORS no Ollama pelo PowerShell e reinicie o aplicativo do Ollama:
+   ```powershell
+   setx OLLAMA_ORIGINS "https://net-audit-btpb.vercel.app,http://localhost:3000"
+   ```
+2. No navegador (Chrome/Edge), ao abrir a página **Configuração**, clique em **Permitir** quando o navegador solicitar permissão de **Acesso à rede local / loopback** para o site `net-audit-btpb.vercel.app` (ou ative em *Configurações do site → Acesso à rede local → Permitir*).
+
 ### 2.3 Compilar o Core Rust (`netaudit-core`)
 ```powershell
 cd core
