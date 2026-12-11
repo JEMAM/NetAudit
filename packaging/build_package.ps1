@@ -43,6 +43,7 @@ Remove-Item -Recurse -Force (Join-Path $Root "dist\netaudit-api") -ErrorAction S
 Write-Host "=== [4/5] Compilando Frontend Next.js (standalone) ===" -ForegroundColor Cyan
 Push-Location (Join-Path $Root "web")
 try {
+    $env:NETAUDIT_STANDALONE = "1"
     npm run build
     if ($LASTEXITCODE -ne 0) { throw "Falha no npm run build" }
 } finally {

@@ -23,7 +23,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { API_BASE, api } from "@/lib/api";
+import { api, getApiBase } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -102,7 +102,7 @@ export default function AuditRunPage() {
       });
       setAuditId(res.audit_id);
 
-      const es = new EventSource(`${API_BASE}/api/audits/${res.audit_id}/stream`);
+      const es = new EventSource(`${getApiBase()}/api/audits/${res.audit_id}/stream`);
       es.onmessage = (ev) => {
         try {
           const data = JSON.parse(ev.data);

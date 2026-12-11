@@ -1,5 +1,22 @@
-export const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+export function getApiBase(): string {
+  if (typeof window !== "undefined") {
+    const custom = window.localStorage.getItem("netaudit_api_url");
+    if (custom !== null) {
+      return custom.trim().replace(/\/$/, "");
+    }
+  }
+  return (process.env.NEXT_PUBLIC_API_URL || "").trim().replace(/\/$/, "");
+}
+
+export function setCustomApiBase(url: string): void {
+  if (typeof window === "undefined") return;
+  const clean = url.trim().replace(/\/$/, "");
+  if (!clean) {
+    window.localStorage.removeItem("netaudit_api_url");
+  } else {
+    window.localStorage.setItem("netaudit_api_url", clean);
+  }
+}
 
 export type Severity = "critical" | "high" | "medium" | "low" | "info";
 
@@ -123,7 +140,7 @@ export interface AuditComparison {
 }
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
+  const res = await fetch(`${getApiBase()}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
@@ -197,7 +214,7 @@ export const api = {
   compareAudits: (a: string, b: string) =>
     apiFetch<AuditComparison>(`/api/audits/compare?a=${a}&b=${b}`),
   exportUrl: (auditId: string, format: "json" | "md" | "pdf") =>
-    `${API_BASE}/api/audits/${auditId}/export?format=${format}`,
+    `${getApiBase()}/api/audits/${auditId}/export?format=${format}`,
 };
 
 export const SEVERITY_META: Record<

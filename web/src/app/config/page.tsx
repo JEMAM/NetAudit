@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { CheckCircle2, RefreshCw, Save, Server, Shield } from "lucide-react";
-import { api, AuditConfig, HealthStatus } from "@/lib/api";
+import { api, AuditConfig, getApiBase, HealthStatus, setCustomApiBase } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -20,6 +20,7 @@ export default function ConfigPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(true);
   const [apiError, setApiError] = useState("");
+  const [backendUrl, setBackendUrl] = useState("");
   const [saving, setSaving] = useState(false);
   const [refreshingModels, setRefreshingModels] = useState(false);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
@@ -51,6 +52,7 @@ export default function ConfigPage() {
   }
 
   useEffect(() => {
+    setBackendUrl(getApiBase());
     api
       .getConfig()
       .then((c) => {
@@ -124,35 +126,67 @@ export default function ConfigPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Server className="h-4 w-4 text-primary" /> Status dos Serviços Locais
+              <Server className="h-4 w-4 text-primary" /> Status dos Serviços & Modo de Execução
             </CardTitle>
+            <CardDescription>
+              Na Vercel o aplicativo roda automaticamente em Cloud Mode. Para coletar dados de uma rede privada real, conecte a um agente local.
+            </CardDescription>
           </CardHeader>
-          <CardContent className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-            <div>
-              <div className="text-xs text-muted-foreground">Core Rust (`netaudit-core`)</div>
-              <Badge className="mt-1 bg-emerald-500/15 text-emerald-500 border-emerald-500/30">
-                {health.core_binary_ok ? "Operacional" : "Indisponível"}
-              </Badge>
-            </div>
-            <div>
-              <div className="text-xs text-muted-foreground">Ollama Local</div>
-              <Badge
-                className={
-                  health.ollama_ok
-                    ? "mt-1 bg-emerald-500/15 text-emerald-500 border-emerald-500/30"
-                    : "mt-1 bg-amber-500/15 text-amber-500 border-amber-500/30"
-                }
-              >
-                {health.ollama_ok ? "Conectado" : "Offline (fallback ativo)"}
-              </Badge>
-            </div>
-            <div>
-              <div className="text-xs text-muted-foreground">Modelos Detectados</div>
-              <div className="mt-1 font-mono text-xs truncate">
-                {health.ollama_models.length > 0
-                  ? health.ollama_models.join(", ")
-                  : "Nenhum modelo listado"}
+          <CardContent className="space-y-4 text-sm">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <div className="text-xs text-muted-foreground">Motor de Auditoria</div>
+                <Badge className="mt-1 bg-emerald-500/15 text-emerald-500 border-emerald-500/30">
+                  {health.core_binary_path?.startsWith("vercel://")
+                    ? "Cloud Engine (Vercel)"
+                    : health.core_binary_ok
+                    ? "Rust Local OK"
+                    : "Indisponível"}
+                </Badge>
               </div>
+              <div>
+                <div className="text-xs text-muted-foreground">Motor IA</div>
+                <Badge
+                  className={
+                    health.ollama_ok
+                      ? "mt-1 bg-emerald-500/15 text-emerald-500 border-emerald-500/30"
+                      : "mt-1 bg-amber-500/15 text-amber-500 border-amber-500/30"
+                  }
+                >
+                  {health.ollama_ok ? health.active_model || "Conectado" : "Offline (fallback ativo)"}
+                </Badge>
+              </div>
+              <div>
+                <div className="text-xs text-muted-foreground">Modelos Detectados</div>
+                <div className="mt-1 font-mono text-xs truncate">
+                  {health.ollama_models.length > 0
+                    ? health.ollama_models.join(", ")
+                    : "Nenhum modelo listado"}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2 items-end pt-2 border-t border-cyan-500/15">
+              <div className="flex-1 space-y-1 w-full">
+                <label className="text-xs font-medium">
+                  URL do Agente (vazio = Nuvem Vercel / ou http://127.0.0.1:8000 para agente local)
+                </label>
+                <Input
+                  value={backendUrl}
+                  onChange={(e) => setBackendUrl(e.target.value)}
+                  placeholder="Vazio = Nuvem Vercel (ou http://127.0.0.1:8000)"
+                />
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setCustomApiBase(backendUrl);
+                  window.location.reload();
+                }}
+              >
+                Aplicar Endpoint
+              </Button>
             </div>
           </CardContent>
         </Card>
